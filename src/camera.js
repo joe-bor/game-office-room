@@ -3,7 +3,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 export function cameraRig(element, renderer, [length, width, height], invalidate) {
   const span = Math.max(length, width, height);
-  const perspective = new THREE.PerspectiveCamera(45, 1, 0.1, span * 20);
+  // A room-scale near plane preserves depth precision for floor-level footprints.
+  const perspective = new THREE.PerspectiveCamera(45, 1, span / 100, span * 20);
   const top = new THREE.OrthographicCamera(-span, span, span, -span, 0.1, span * 20);
   const center = new THREE.Vector3(length / 2, height / 2, width / 2);
   const direction = new THREE.Vector3(0.42, 0.85, 1).normalize();
