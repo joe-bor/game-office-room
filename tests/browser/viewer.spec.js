@@ -149,6 +149,13 @@ test('mobile portrait and landscape support touch and fit the viewport', async (
   await expectChanged(page, zoomed);
   expect(await page.evaluate(() => ({ scroll: window.scrollY, scale: visualViewport.scale })))
     .toEqual({ scroll: 0, scale: 1 });
+  for (const mode of ['perspective', 'top']) {
+    await view(page).selectOption(mode);
+    await layout(page).selectOption('current');
+    const current = await snapshot(page);
+    await layout(page).selectOption('dual-workstation');
+    await expectChanged(page, current);
+  }
   expect(errors).toEqual([]);
   await page.close();
 });
