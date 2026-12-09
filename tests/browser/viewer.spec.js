@@ -11,7 +11,7 @@ async function openViewer(page) {
   page.on('console', message => {
     if (message.type() === 'error') errors.push(message.text());
   });
-  await page.goto('/');
+  await page.goto('./');
   await expect(canvas(page)).toBeVisible();
   await expect(page.locator('#error')).toBeEmpty();
   return errors;

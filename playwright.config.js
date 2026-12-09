@@ -1,7 +1,10 @@
 import { defineConfig } from '@playwright/test';
 
 const port = 3000;
-const baseURL = `http://localhost:${port}`;
+const production = process.env.TEST_PRODUCTION_BUILD === '1';
+const liveURL = process.env.ROOM_TEST_URL;
+const baseURL = liveURL ?? `http://localhost:${port}/${production ? 'game-office-room/' : ''}`;
+const server = production ? 'preview' : 'dev';
 
 export default defineConfig({
   testDir: './tests/browser',
@@ -14,9 +17,9 @@ export default defineConfig({
       args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
     },
   },
-  webServer: {
-    command: `npm run dev -- --port ${port} --strictPort`,
+  webServer: liveURL ? undefined : {
+    command: `npm run ${server} -- --port ${port} --strictPort`,
     url: baseURL,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: !production && !process.env.CI,
   },
 });

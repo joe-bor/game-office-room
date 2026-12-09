@@ -2,6 +2,16 @@
 
 A standalone Three.js viewer for the current room and proposed dual-workstation layout. Canonical measurements, layouts, and provenance live in [data](data/), [schemas](schemas/), and [docs](docs/). Read [AGENTS.md](AGENTS.md) before changing them.
 
+## Open the viewer
+
+[Open the Game/Office Room viewer](https://joe-bor.github.io/game-office-room/) in a desktop or mobile browser with WebGL 2 support. The site is public and free to access.
+
+## Deployment
+
+In [Settings → Pages](https://github.com/joe-bor/game-office-room/settings/pages), set **Build and deployment → Source** to **GitHub Actions**. This is a one-time repository setting.
+
+The [Validate and deploy room viewer workflow](.github/workflows/validate.yml) checks the canonical data, tests the viewer, and runs desktop and mobile Chromium checks against the production build. Pushes to `main`, including merged pull requests, publish `dist/` after validation passes. Vite builds assets under `/game-office-room/`. Check the [Actions tab](https://github.com/joe-bor/game-office-room/actions/workflows/validate.yml) for deployment status.
+
 ## Development and tests
 
 Use Node.js 22 and Python 3.10 or newer. From the repository root:
@@ -22,18 +32,7 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-Playwright starts Vite on port 3000 if it is free. Outside CI it reuses an existing server on that port, so check that it is serving this checkout. On a Cloud computer with compatible Chromium already installed, set `CHROMIUM_PATH` to its executable path to reuse it. Set `ROOM_CAPTURE_DIR` to a writable directory to capture both layouts in both camera modes during the browser suite. The Chromium tests use SwiftShader for reproducible WebGL rendering on hosts without a hardware GPU.
-
-## Private phone preview
-
-Use an owner-only HTTP preview on port 3000 in the Codex Cloud environment. If the port needs configuring, add it under **Edit Environment → HTTP Previews** and apply the change to the chat. Start Vite on that port with the exact hostname assigned by Cloud:
-
-```sh
-__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS='<hostname from the HTTP preview URL>' \
-  npm run dev -- --port 3000 --strictPort
-```
-
-Use only the hostname in the environment variable, omitting the scheme and path. Open the hosted HTTPS preview URL on your phone while signed into the owning ChatGPT account. The server and Cloud environment must be running. Cloud localhost is internal to the Cloud computer.
+Playwright starts Vite on port 3000 if it is free. Outside CI it reuses an existing server on that port, so check that it is serving this checkout. On a Cloud computer with compatible Chromium already installed, set `CHROMIUM_PATH` to its executable path to reuse it. Set `ROOM_CAPTURE_DIR` to a writable directory to capture both layouts in both camera modes during the browser suite. Set `TEST_PRODUCTION_BUILD=1` after building to test Vite preview at the Pages path, or set `ROOM_TEST_URL` to the full live URL with a trailing slash to test the deployed site. The Chromium tests use SwiftShader for reproducible WebGL rendering on hosts without a hardware GPU.
 
 ## Viewer behavior and limits
 
@@ -42,4 +41,4 @@ Use only the hostname in the environment variable, omitting the scheme and path.
 - The inventory identifies unplaced items and provisional measurements or transforms. Unplaced items have no mesh. Unknown desk heights appear as flat footprints. Enter an optional provisional height to see a tabletop plane or its measured slab thickness when available.
 - Expand a placed item to edit its X, Z, yaw, or provisional height. Edits are held in memory per layout and clear on reload. Restore Layout Defaults clears edits for the selected layout. Bounds checks cover room extents. Collision, door travel, operating clearance, and true furniture fit still require measurements and validation.
 
-Keep repository data and imagery private. Persist changes through GitHub branches and pull requests.
+Keep private imagery and any sensitive source material outside this public repository. Persist changes through GitHub branches and pull requests.
