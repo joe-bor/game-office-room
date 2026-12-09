@@ -46,6 +46,10 @@ async function touch(page, start, end) {
 }
 
 async function snapshot(page) {
+  // Let the scheduled WebGL draw reach the compositor before capturing it.
+  await page.evaluate(() => new Promise(resolve => {
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+  }));
   return canvas(page).screenshot();
 }
 
@@ -135,8 +139,10 @@ test('mobile portrait and landscape support touch and fit the viewport', async (
   const perspective = await snapshot(page);
   await touch(page, [[0, 0]], [[45, 20]]);
   await expectChanged(page, perspective);
+  const orbited = await snapshot(page);
   await view(page).selectOption('top');
   await expect(page.locator('#orientation')).toBeVisible();
+  await expectChanged(page, orbited);
   const top = await snapshot(page);
   await touch(page, [[0, 0]], [[45, 20]]);
   await expectChanged(page, top);
