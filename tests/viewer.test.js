@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {describe,dimensions,footprintFits} from '../src/model.js';
+const load=p=>JSON.parse(readFileSync(new URL('../data/'+p,import.meta.url)));
+const room=load('room.json'), furniture=load('furniture.json');
+const layouts=['current','dual-workstation'].map(n=>load('layouts/'+n+'.json'));
+const def=i=>furniture.items.find(f=>f.id===i.furnitureId);
+test('room axes and independent layouts',()=>{assert.deepEqual(dimensions(room),[216,67,95]);assert.notDeepEqual(layouts[0].instances[2].position,layouts[1].instances[2].position);});
+test('render only positioned items and preserve unknown heights',()=>{for(const layout of layouts){const items=layout.instances.map(i=>describe(i,def(i)));assert.equal(items.filter(i=>i.placed).length,3);assert.equal(items[0].height,null);assert.equal(items[2].height,null);assert(items.filter(i=>i.placed).every(i=>i.provisional&&footprintFits(i,room)));}});
+test('temporary edits do not mutate canonical instances',()=>{const i=layouts[0].instances[0], before=JSON.stringify(i);const item=describe(i,def(i),{position:[-100,0,0],yaw:0,height:30});assert.equal(footprintFits(item,room),false);assert.equal(item.heightOverride,true);assert.equal(JSON.stringify(i),before);});

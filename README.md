@@ -1,15 +1,14 @@
 # Game/Office Room
 
-Version 1.0.0 foundation for a future interactive Three.js room planner. No web application is implemented.
+Phase 2: standalone, mobile-friendly Three.js viewer. Canonical measurements and provenance remain in data/, docs/ and schemas/. Read AGENTS.md first.
 
-Start with `AGENTS.md`, `docs/room-specification.md`, and `data/room.json`. Furniture definitions and layouts are independent; unknown objects are deliberately unpositioned. Current positions are illustrative, not surveyed. The proposed layout is separate.
+## Development (cloud workspace)
+Use Node 22 and Python 3.10+. Run npm install, npm run dev, npm test and npm run build. Run python -m pip install -r requirements.txt and python -m unittest discover -s tests -v from the repository root. No production hosting is configured.
 
-## Validate
-Python 3.10+; install `python -m pip install -r requirements.txt`, then run `python -m unittest discover -s tests -v` from the repository root. Tests check schema compliance, room geometry, IDs, references, footprint bounds and overlap declarations. They do not certify actual furniture fit or door clearance.
+## Viewer
+Select Current or Dual workstation, perspective or orthographic top-down, and toggle walls. Orbit, zoom and pan with mouse or touch; reset camera at any time. Expand positioned inventory entries to temporarily edit X/Z/yaw and optionally specify a provisional unknown desk height in inches. Changes are isolated per layout and reset on reload; Restore layout defaults clears the selected layout. Edits check room bounds only, not collision, operating clearance or real fit.
 
-## Persistence and next task
-The private GitHub repository https://github.com/joe-bor/game-office-room is the canonical source of truth. Select this repository in Codex cloud for future development tasks. Start from the latest main branch, run tests, commit changes and merge through pull requests as appropriate. Do not depend on local machines or temporary chat files. Project attachments are reference snapshots, not the writable canonical repository.
+One Three.js unit equals one inch; geometry follows the canonical axes. Walls are zero-thickness schematic planes, with nominal sliding glass subdivisions; ceiling omitted for visibility. Unknown desk heights are flat footprints by default; user-entered heights display only a tabletop plane or measured thickness, not guessed legs. Unpositioned items are listed rather than modeled. Amber outlines identify approximate or assumed data. Colors and transparency are presentation choices. No canonical measurements were changed.
 
-The intended workflow is mobile-first: discuss requirements in ChatGPT, develop and test in cloud-based Codex, persist changes in GitHub, and eventually deploy a browser-accessible, mobile-friendly planner to cloud hosting. Hosting and application implementation are not part of this foundation. Keep private room data private, including in any future deployment.
-
-Next Codex task: read AGENTS.md and all canonical JSON, run tests, then implement the standalone Three.js planner using data-driven geometry, visibly provisional placements, and independent selectable layouts. Do not treat unknowns as confirmed measurements.
+## Persistence
+Private GitHub is the source of truth. Use cloud development and Git commits, not local chat downloads. Keep room data private; deployment is deferred.
