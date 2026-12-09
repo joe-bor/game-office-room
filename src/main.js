@@ -4,7 +4,8 @@ import furniture from '../data/furniture.json';
 import current from '../data/layouts/current.json';
 import proposed from '../data/layouts/dual-workstation.json';
 import {dimensions,describe,footprintFits} from './model.js';
-import {architecture,furnitureMesh,clear} from './geometry.js';
+import {architecture} from './architecture.js';
+import {furnitureMesh,clear} from './geometry.js';
 import {cameraRig} from './camera.js';
 import './style.css';
 const $=id=>document.getElementById(id);
@@ -17,6 +18,10 @@ function start(){
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));viewport.append(renderer.domElement);
   const scene=new THREE.Scene();scene.background=new THREE.Color(0xf1f3ed);
   const arch=architecture(room);scene.add(arch.group);
+  scene.add(new THREE.HemisphereLight(0xffffff,0xc0b3a4,1.6));
+  const daylight=new THREE.DirectionalLight(0xffffff,.9);
+  daylight.position.set(1,2,1);
+  scene.add(daylight);
   const objects=new THREE.Group();scene.add(objects);
   // OrbitControls requests follow-up frames during damping. An idle scene
   // needs no GPU work until a control, layout or viewport changes.
@@ -25,6 +30,7 @@ function start(){
     frame ??= requestAnimationFrame(()=>{
       frame=undefined;
       rig.update();
+      arch.updateCutaway(rig.camera);
       renderer.render(scene,rig.camera);
     });
   }
@@ -75,6 +81,7 @@ function start(){
   });
   $('reset').addEventListener('click',()=>rig.reset());
   $('walls').addEventListener('change',()=>{arch.walls.visible=$('walls').checked;invalidate();});
+  $('ceiling').addEventListener('change',()=>{arch.ceiling.visible=$('ceiling').checked;invalidate();});
   $('restore').addEventListener('click',()=>{edits.get($('layout').value).clear();renderLayout();$('edit-status').textContent='Layout defaults restored.';});
   renderLayout();
 }
