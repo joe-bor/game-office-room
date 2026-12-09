@@ -18,9 +18,21 @@ function start(){
   const scene=new THREE.Scene();scene.background=new THREE.Color(0xf1f3ed);
   const arch=architecture(room);scene.add(arch.group);
   const objects=new THREE.Group();scene.add(objects);
-  const rig=cameraRig(viewport,renderer,dimensions(room));
+  // OrbitControls requests follow-up frames during damping. An idle scene
+  // needs no GPU work until a control, layout or viewport changes.
+  let frame;
+  function invalidate(){
+    frame ??= requestAnimationFrame(()=>{
+      frame=undefined;
+      rig.update();
+      renderer.render(scene,rig.camera);
+    });
+  }
+  const rig=cameraRig(viewport,renderer,dimensions(room),invalidate);
+  renderer.domElement.addEventListener('webglcontextrestored',invalidate);
   new ResizeObserver(()=>rig.resize()).observe(viewport);
-  function renderLayout(){
+  function renderLayout(savedId){
+    let savedSummary;
     clear(objects);$('inventory').replaceChildren();
     const layout=layouts[$('layout').value], overrides=edits.get(layout.id);
     for(const instance of layout.instances){
@@ -28,6 +40,7 @@ function start(){
       const item=describe(instance,definition,override);
       const entry=document.createElement('details'), summary=document.createElement('summary');
       summary.textContent=item.name+' — '+(!item.placed?'unplaced':item.provisional?'provisional':'measured');entry.append(summary);
+      if(instance.id===savedId){entry.open=true;savedSummary=summary;}
       const detail=document.createElement('p');detail.textContent=[item.width,item.depth,item.height].map(n=>n??'unknown').join(' × ')+' in. '+(item.note??'');entry.append(detail);
       if(item.placed){
         objects.add(furnitureMesh(item));
@@ -42,17 +55,27 @@ function start(){
           const height=fd.get('Provisional height');if(height!==null&&height!=='')draft.height=Number(height);
           const candidate=describe(instance,definition,draft);
           if(!footprintFits(candidate,room)||(draft.height!=null&&draft.height<=Math.max(0,item.thickness??0))){status.textContent='Invalid dimensions or outside room bounds.';return;}
-          overrides.set(instance.id,draft);renderLayout();
+          overrides.set(instance.id,draft);renderLayout(instance.id);
+          $('edit-status').textContent=item.name+' temporary edit applied.';
         });entry.append(form);
       }
       $('inventory').append(entry);
     }
+    savedSummary?.focus({preventScroll:true});
+    invalidate();
   }
-  $('layout').addEventListener('change',renderLayout);
-  $('view').addEventListener('change',()=>rig.reset($('view').value));
+  $('layout').addEventListener('change',()=>{$('edit-status').textContent='';renderLayout();});
+  $('view').addEventListener('change',()=>{
+    const mode=$('view').value;
+    rig.reset(mode);
+    $('orientation').hidden=mode!=='top';
+    $('help').textContent=mode==='top'
+      ? 'Drag to pan. Pinch or scroll to zoom.'
+      : 'Drag to orbit. Pinch or scroll to zoom. Two-finger drag or right-drag to pan.';
+  });
   $('reset').addEventListener('click',()=>rig.reset());
-  $('walls').addEventListener('change',()=>arch.walls.visible=$('walls').checked);
-  $('restore').addEventListener('click',()=>{edits.get($('layout').value).clear();renderLayout();});
-  renderLayout();renderer.setAnimationLoop(()=>{rig.update();renderer.render(scene,rig.camera);});
+  $('walls').addEventListener('change',()=>{arch.walls.visible=$('walls').checked;invalidate();});
+  $('restore').addEventListener('click',()=>{edits.get($('layout').value).clear();renderLayout();$('edit-status').textContent='Layout defaults restored.';});
+  renderLayout();
 }
 try{start();}catch(error){$('error').textContent='Unable to initialize 3D viewer: '+error.message;console.error(error);}

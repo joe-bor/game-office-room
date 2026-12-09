@@ -1,14 +1,45 @@
 # Game/Office Room
 
-Phase 2: standalone, mobile-friendly Three.js viewer. Canonical measurements and provenance remain in data/, docs/ and schemas/. Read AGENTS.md first.
+A standalone Three.js viewer for the current room and proposed dual-workstation layout. Canonical measurements, layouts, and provenance live in [data](data/), [schemas](schemas/), and [docs](docs/). Read [AGENTS.md](AGENTS.md) before changing them.
 
-## Development (cloud workspace)
-Use Node 22 and Python 3.10+. Run npm install, npm run dev, npm test and npm run build. Run python -m pip install -r requirements.txt and python -m unittest discover -s tests -v from the repository root. No production hosting is configured.
+## Development and tests
 
-## Viewer
-Select Current or Dual workstation, perspective or orthographic top-down, and toggle walls. Orbit, zoom and pan with mouse or touch; reset camera at any time. Expand positioned inventory entries to temporarily edit X/Z/yaw and optionally specify a provisional unknown desk height in inches. Changes are isolated per layout and reset on reload; Restore layout defaults clears the selected layout. Edits check room bounds only, not collision, operating clearance or real fit.
+Use Node.js 22 and Python 3.10 or newer. From the repository root:
 
-One Three.js unit equals one inch; geometry follows the canonical axes. Walls are zero-thickness schematic planes, with nominal sliding glass subdivisions; ceiling omitted for visibility. Unknown desk heights are flat footprints by default; user-entered heights display only a tabletop plane or measured thickness, not guessed legs. Unpositioned items are listed rather than modeled. Amber outlines identify approximate or assumed data. Colors and transparency are presentation choices. No canonical measurements were changed.
+```sh
+npm ci
+python -m pip install -r requirements.txt
+npm run dev -- --port 3000 --strictPort
+```
 
-## Persistence
-Private GitHub is the source of truth. Use cloud development and Git commits, not local chat downloads. Keep room data private; deployment is deferred.
+Run these checks from the same checkout:
+
+```sh
+python -m unittest discover -s tests -v
+npm test
+npm run build
+npx playwright install chromium
+npm run test:browser
+```
+
+Playwright starts Vite on port 3000 if it is free. Outside CI it reuses an existing server on that port, so check that it is serving this checkout. On a Cloud computer with compatible Chromium already installed, set `CHROMIUM_PATH` to its executable path to reuse it. Set `ROOM_CAPTURE_DIR` to a writable directory to capture both layouts in both camera modes during the browser suite. The Chromium tests use SwiftShader for reproducible WebGL rendering on hosts without a hardware GPU.
+
+## Private phone preview
+
+Use an owner-only HTTP preview on port 3000 in the Codex Cloud environment. If the port needs configuring, add it under **Edit Environment → HTTP Previews** and apply the change to the chat. Start Vite on that port with the exact hostname assigned by Cloud:
+
+```sh
+__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS='<hostname from the HTTP preview URL>' \
+  npm run dev -- --port 3000 --strictPort
+```
+
+Use only the hostname in the environment variable, omitting the scheme and path. Open the hosted HTTPS preview URL on your phone while signed into the owning ChatGPT account. The server and Cloud environment must be running. Cloud localhost is internal to the Cloud computer.
+
+## Viewer behavior and limits
+
+- Perspective supports drag to orbit, right-drag or two-finger drag to pan, and wheel or pinch to zoom. Top-down locks rotation and uses drag to pan. Reset Camera fits the room to the current viewport. The top-down orientation key follows the canonical axes, with wall A above and wall C on the left.
+- One scene unit equals one inch. Walls are schematic planes, with wall B shown closed and divided into four nominal glass panels. The model omits the ceiling, frame thickness, and unsurveyed fixture locations. Perspective framing uses the room bounds. Rendering runs when the scene changes, with the drawing buffer capped at twice the CSS resolution.
+- The inventory identifies unplaced items and provisional measurements or transforms. Unplaced items have no mesh. Unknown desk heights appear as flat footprints. Enter an optional provisional height to see a tabletop plane or its measured slab thickness when available.
+- Expand a placed item to edit its X, Z, yaw, or provisional height. Edits are held in memory per layout and clear on reload. Restore Layout Defaults clears edits for the selected layout. Bounds checks cover room extents. Collision, door travel, operating clearance, and true furniture fit still require measurements and validation.
+
+Keep repository data and imagery private. Persist changes through GitHub branches and pull requests.

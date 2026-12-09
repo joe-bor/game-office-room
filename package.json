@@ -7,12 +7,14 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "test": "node --test tests/viewer.test.js",
-    "preview": "vite preview --host 0.0.0.0"
+    "preview": "vite preview --host 0.0.0.0",
+    "test:browser": "playwright test"
   },
   "dependencies": {
     "three": "0.180.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "vite": "7.1.7"
   }
 }
