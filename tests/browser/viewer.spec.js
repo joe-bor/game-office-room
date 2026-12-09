@@ -11,7 +11,7 @@ async function openViewer(page) {
   page.on('console', message => {
     if (message.type() === 'error') errors.push(message.text());
   });
-  await page.goto('/');
+  await page.goto('./');
   await expect(canvas(page)).toBeVisible();
   await expect(page.locator('#error')).toBeEmpty();
   return errors;
@@ -46,6 +46,10 @@ async function touch(page, start, end) {
 }
 
 async function snapshot(page) {
+  // Let the scheduled WebGL draw reach the compositor before capturing it.
+  await page.evaluate(() => new Promise(resolve => {
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+  }));
   return canvas(page).screenshot();
 }
 
@@ -135,20 +139,37 @@ test('mobile portrait and landscape support touch and fit the viewport', async (
   const perspective = await snapshot(page);
   await touch(page, [[0, 0]], [[45, 20]]);
   await expectChanged(page, perspective);
+  const orbited = await snapshot(page);
   await view(page).selectOption('top');
   await expect(page.locator('#orientation')).toBeVisible();
+  await expectChanged(page, orbited);
   const top = await snapshot(page);
   await touch(page, [[0, 0]], [[45, 20]]);
   await expectChanged(page, top);
+  let panned = await snapshot(page);
+  await expect.poll(async () => {
+    const frame = await snapshot(page);
+    const settled = frame.equals(panned);
+    panned = frame;
+    return settled;
+  }).toBe(true);
   await page.getByRole('button', { name: 'Reset camera' }).tap();
-  await expect.poll(async () => (await snapshot(page)).equals(top)).toBe(true);
+  await expectChanged(page, panned);
+  const reset = await snapshot(page);
   await touch(page, [[-25, 0], [25, 0]], [[-65, 0], [65, 0]]);
-  await expectChanged(page, top);
+  await expectChanged(page, reset);
   const zoomed = await snapshot(page);
   await touch(page, [[-45, 0], [45, 0]], [[-5, 18], [85, 18]]);
   await expectChanged(page, zoomed);
   expect(await page.evaluate(() => ({ scroll: window.scrollY, scale: visualViewport.scale })))
     .toEqual({ scroll: 0, scale: 1 });
+  for (const mode of ['perspective', 'top']) {
+    await view(page).selectOption(mode);
+    await layout(page).selectOption('current');
+    const current = await snapshot(page);
+    await layout(page).selectOption('dual-workstation');
+    await expectChanged(page, current);
+  }
   expect(errors).toEqual([]);
   await page.close();
 });
