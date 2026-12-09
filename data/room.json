@@ -1,0 +1,172 @@
+{
+  "schemaVersion": "1.0.0",
+  "units": "in",
+  "id": "room-01",
+  "dimensions": {
+    "length": {
+      "value": 216,
+      "status": "measured",
+      "source": "user foundation brief, 2026-12-08"
+    },
+    "width": {
+      "value": 67,
+      "status": "measured",
+      "source": "user foundation brief, 2026-12-08"
+    },
+    "height": {
+      "value": 95,
+      "status": "measured",
+      "source": "user foundation brief, 2026-12-08"
+    }
+  },
+  "coordinates": {
+    "origin": "floor corner A/C",
+    "positiveX": "toward D",
+    "positiveY": "up",
+    "positiveZ": "toward B"
+  },
+  "floor": "generic beige tile",
+  "ceiling": "flat",
+  "walls": [
+    {
+      "id": "A",
+      "plane": "z=0",
+      "length": {
+        "value": 216,
+        "status": "measured",
+        "source": "user foundation brief, 2026-12-08"
+      },
+      "height": {
+        "value": 95,
+        "status": "measured",
+        "source": "user foundation brief, 2026-12-08"
+      },
+      "kind": "exterior window wall",
+      "window": {
+        "width": {
+          "value": 216,
+          "status": "measured",
+          "source": "user foundation brief, 2026-12-08"
+        },
+        "height": {
+          "value": 61,
+          "status": "measured",
+          "source": "user foundation brief, 2026-12-08"
+        },
+        "bottomY": {
+          "value": 34,
+          "status": "derived",
+          "source": "Arithmetic from user-confirmed room dimensions"
+        },
+        "topY": {
+          "value": 95,
+          "status": "measured",
+          "source": "user foundation brief, 2026-12-08"
+        },
+        "continuous": true,
+        "curtains": true,
+        "insulationFilm": true
+      }
+    },
+    {
+      "id": "B",
+      "plane": "z=67",
+      "length": {
+        "value": 216,
+        "status": "measured",
+        "source": "user foundation brief, 2026-12-08"
+      },
+      "height": {
+        "value": 95,
+        "status": "measured",
+        "source": "user foundation brief, 2026-12-08"
+      },
+      "kind": "sliding glass assembly",
+      "glass": {
+        "height": {
+          "value": 95,
+          "status": "measured",
+          "source": "user foundation brief, 2026-12-08"
+        },
+        "panelWidth": {
+          "value": 54,
+          "status": "approximate",
+          "source": "user foundation brief, 2026-12-08"
+        },
+        "panelCount": 4,
+        "panels": [
+          "fixed",
+          "slide toward C",
+          "slide toward D",
+          "fixed"
+        ],
+        "nominalOpening": {
+          "value": 108,
+          "status": "derived",
+          "source": "Arithmetic from user-confirmed room dimensions"
+        },
+        "actualOpening": {
+          "value": null,
+          "status": "unknown",
+          "source": "user foundation brief, 2026-12-08"
+        }
+      }
+    },
+    {
+      "id": "C",
+      "plane": "x=0",
+      "length": {
+        "value": 67,
+        "status": "measured",
+        "source": "user foundation brief, 2026-12-08"
+      },
+      "height": {
+        "value": 95,
+        "status": "measured",
+        "source": "user foundation brief, 2026-12-08"
+      },
+      "kind": "solid",
+      "features": [
+        {
+          "id": "light-01",
+          "type": "wall light",
+          "position": {
+            "value": null,
+            "status": "unknown",
+            "source": "user foundation brief, 2026-12-08"
+          }
+        },
+        {
+          "id": "outlet-01",
+          "type": "only known outlet",
+          "position": {
+            "value": null,
+            "status": "unknown",
+            "source": "user foundation brief, 2026-12-08"
+          },
+          "note": "under main desk"
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "plane": "x=216",
+      "length": {
+        "value": 67,
+        "status": "measured",
+        "source": "user foundation brief, 2026-12-08"
+      },
+      "height": {
+        "value": 95,
+        "status": "measured",
+        "source": "user foundation brief, 2026-12-08"
+      },
+      "kind": "solid"
+    }
+  ],
+  "environment": {
+    "description": "Enclosed terrace; low temperatures and occasional condensation on exterior windows and metal frames.",
+    "monitoring": "Govee hygrometer",
+    "scope": "future; not initial application"
+  }
+}

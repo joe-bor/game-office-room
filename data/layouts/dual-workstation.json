@@ -1,0 +1,273 @@
+{
+  "schemaVersion": "1.0.0",
+  "units": "in",
+  "id": "dual-workstation",
+  "status": "proposed",
+  "positionConvention": "floor-center of footprint in world inches; parented positions are unknown until surveyed; yaw degrees about +Y; width local X, depth local Z",
+  "instances": [
+    {
+      "id": "I01",
+      "furnitureId": "F01",
+      "position": {
+        "value": [
+          14,
+          0,
+          40
+        ],
+        "status": "assumed",
+        "source": "Initial layout illustration; not surveyed"
+      },
+      "rotationY": {
+        "value": 90,
+        "status": "assumed",
+        "source": "Initial layout illustration; not surveyed"
+      },
+      "wall": "C",
+      "parentId": null,
+      "note": "Assumed flush to C and B; actual offsets unknown."
+    },
+    {
+      "id": "I02",
+      "furnitureId": "F02",
+      "position": {
+        "value": [
+          7.875,
+          0,
+          9.45
+        ],
+        "status": "assumed",
+        "source": "Initial layout illustration; not surveyed"
+      },
+      "rotationY": {
+        "value": 90,
+        "status": "assumed",
+        "source": "Initial layout illustration; not surveyed"
+      },
+      "wall": "A",
+      "parentId": null,
+      "note": "Illustrative partial overlap with desk; physical fit confirmed, exact geometry unknown."
+    },
+    {
+      "id": "I03",
+      "furnitureId": "F03",
+      "position": {
+        "value": [
+          202.5,
+          0,
+          33.5
+        ],
+        "status": "assumed",
+        "source": "Initial layout illustration; not surveyed"
+      },
+      "rotationY": {
+        "value": -90,
+        "status": "assumed",
+        "source": "Initial layout illustration; not surveyed"
+      },
+      "wall": "D",
+      "parentId": null,
+      "note": "Proposed centered at D; exact placement and access to power unresolved."
+    },
+    {
+      "id": "I04",
+      "furnitureId": "F04",
+      "position": {
+        "value": null,
+        "status": "unknown",
+        "source": "user foundation brief, 2026-12-08"
+      },
+      "rotationY": {
+        "value": null,
+        "status": "unknown",
+        "source": "user foundation brief, 2026-12-08"
+      },
+      "wall": null,
+      "parentId": null,
+      "note": "Location not surveyed"
+    },
+    {
+      "id": "I05",
+      "furnitureId": "F05",
+      "position": {
+        "value": null,
+        "status": "unknown",
+        "source": "user foundation brief, 2026-12-08"
+      },
+      "rotationY": {
+        "value": null,
+        "status": "unknown",
+        "source": "user foundation brief, 2026-12-08"
+      },
+      "wall": null,
+      "parentId": null,
+      "note": "Location not surveyed"
+    },
+    {
+      "id": "I06",
+      "furnitureId": "F06",
+      "position": {
+        "value": null,
+        "status": "unknown",
+        "source": "user foundation brief, 2026-12-08"
+      },
+      "rotationY": {
+        "value": null,
+        "status": "unknown",
+        "source": "user foundation brief, 2026-12-08"
+      },
+      "wall": null,
+      "parentId": "I01",
+      "note": "On main desk; exact position unknown"
+    },
+    {
+      "id": "I07",
+      "furnitureId": "F07",
+      "position": {
+        "value": null,
+        "status": "unknown",
+        "source": "user foundation brief, 2026-12-08"
+      },
+      "rotationY": {
+        "value": null,
+        "status": "unknown",
+        "source": "user foundation brief, 2026-12-08"
+      },
+      "wall": null,
+      "parentId": "I01",
+      "note": "On main desk; exact position unknown"
+    },
+    {
+      "id": "I08",
+      "furnitureId": "F08",
+      "position": {
+        "value": null,
+        "status": "unknown",
+        "source": "user foundation brief, 2026-12-08"
+      },
+      "rotationY": {
+        "value": null,
+        "status": "unknown",
+        "source": "user foundation brief, 2026-12-08"
+      },
+      "wall": null,
+      "parentId": "I03",
+      "note": "Secondary workstation equipment; exact position unknown"
+    },
+    {
+      "id": "I09",
+      "furnitureId": "F09",
+      "position": {
+        "value": null,
+        "status": "unknown",
+        "source": "user foundation brief, 2026-12-08"
+      },
+      "rotationY": {
+        "value": null,
+        "status": "unknown",
+        "source": "user foundation brief, 2026-12-08"
+      },
+      "wall": null,
+      "parentId": null,
+      "note": ""
+    },
+    {
+      "id": "I10",
+      "furnitureId": "F10",
+      "position": {
+        "value": null,
+        "status": "unknown",
+        "source": "user foundation brief, 2026-12-08"
+      },
+      "rotationY": {
+        "value": null,
+        "status": "unknown",
+        "source": "user foundation brief, 2026-12-08"
+      },
+      "wall": "D",
+      "parentId": null,
+      "note": "Plant end; proposed relocation unresolved"
+    },
+    {
+      "id": "I11",
+      "furnitureId": "F11",
+      "position": {
+        "value": null,
+        "status": "unknown",
+        "source": "user foundation brief, 2026-12-08"
+      },
+      "rotationY": {
+        "value": null,
+        "status": "unknown",
+        "source": "user foundation brief, 2026-12-08"
+      },
+      "wall": "D",
+      "parentId": null,
+      "note": "Plant end; proposed relocation unresolved"
+    },
+    {
+      "id": "I12",
+      "furnitureId": "F12",
+      "position": {
+        "value": null,
+        "status": "unknown",
+        "source": "user foundation brief, 2026-12-08"
+      },
+      "rotationY": {
+        "value": null,
+        "status": "unknown",
+        "source": "user foundation brief, 2026-12-08"
+      },
+      "wall": null,
+      "parentId": null,
+      "note": ""
+    },
+    {
+      "id": "I13",
+      "furnitureId": "F13",
+      "position": {
+        "value": null,
+        "status": "unknown",
+        "source": "user foundation brief, 2026-12-08"
+      },
+      "rotationY": {
+        "value": null,
+        "status": "unknown",
+        "source": "user foundation brief, 2026-12-08"
+      },
+      "wall": null,
+      "parentId": null,
+      "note": ""
+    },
+    {
+      "id": "I14",
+      "furnitureId": "F14",
+      "position": {
+        "value": null,
+        "status": "unknown",
+        "source": "user foundation brief, 2026-12-08"
+      },
+      "rotationY": {
+        "value": null,
+        "status": "unknown",
+        "source": "user foundation brief, 2026-12-08"
+      },
+      "wall": "A",
+      "parentId": null,
+      "note": ""
+    }
+  ],
+  "allowedOverlaps": [
+    {
+      "instances": [
+        "I01",
+        "I02"
+      ],
+      "reason": "Confirmed cabinet fits under desk; illustrative overlap only",
+      "status": "measured"
+    }
+  ],
+  "notes": [
+    "Unpositioned objects must not be rendered as confirmed locations.",
+    "Central area intended relatively open in proposed layout; chair placement and access not yet validated."
+  ]
+}

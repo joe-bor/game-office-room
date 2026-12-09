@@ -1,0 +1,334 @@
+{
+  "schemaVersion": "1.0.0",
+  "units": "in",
+  "items": [
+    {
+      "id": "F01",
+      "name": "Main gaming desk",
+      "dimensions": {
+        "width": {
+          "value": 54,
+          "status": "measured",
+          "source": "user foundation brief, 2026-12-08"
+        },
+        "depth": {
+          "value": 28,
+          "status": "measured",
+          "source": "user foundation brief, 2026-12-08"
+        },
+        "height": {
+          "value": null,
+          "status": "unknown",
+          "source": "user foundation brief, 2026-12-08"
+        }
+      },
+      "manufacturer": "FlexiSpot",
+      "model": "E7",
+      "tabletop": "bamboo",
+      "frame": "white",
+      "adjustable": true,
+      "tabletopThickness": {
+        "value": 0.7,
+        "status": "measured",
+        "source": "user foundation brief, 2026-12-08"
+      },
+      "lowestDisplayedHeight": {
+        "value": 23.8,
+        "status": "measured",
+        "source": "user foundation brief, 2026-12-08"
+      },
+      "note": "Displayed setting is not independently verified tabletop elevation."
+    },
+    {
+      "id": "F02",
+      "name": "Drawer cabinet",
+      "dimensions": {
+        "width": {
+          "value": 18.9,
+          "status": "approximate",
+          "source": "user foundation brief, 2026-12-08"
+        },
+        "depth": {
+          "value": 15.75,
+          "status": "approximate",
+          "source": "user foundation brief, 2026-12-08"
+        },
+        "height": {
+          "value": 21.6,
+          "status": "approximate",
+          "source": "user foundation brief, 2026-12-08"
+        }
+      },
+      "manufacturer": "IKEA",
+      "model": "MALM 2-drawer chest",
+      "finish": "wood",
+      "note": "Physical fit underneath desk confirmed even at lowest displayed setting; exact overlap unknown."
+    },
+    {
+      "id": "F03",
+      "name": "Secondary desk",
+      "dimensions": {
+        "width": {
+          "value": 42,
+          "status": "measured",
+          "source": "user foundation brief, 2026-12-08"
+        },
+        "depth": {
+          "value": 27,
+          "status": "measured",
+          "source": "user foundation brief, 2026-12-08"
+        },
+        "height": {
+          "value": null,
+          "status": "unknown",
+          "source": "user foundation brief, 2026-12-08"
+        }
+      },
+      "adjustable": true,
+      "tabletop": "bamboo-colored",
+      "frame": "white"
+    },
+    {
+      "id": "F04",
+      "name": "Office chair",
+      "dimensions": {
+        "width": {
+          "value": 26,
+          "status": "approximate",
+          "source": "user foundation brief, 2026-12-08"
+        },
+        "depth": {
+          "value": 26,
+          "status": "approximate",
+          "source": "user foundation brief, 2026-12-08"
+        },
+        "height": {
+          "value": null,
+          "status": "unknown",
+          "source": "user foundation brief, 2026-12-08"
+        }
+      },
+      "placeholder": true
+    },
+    {
+      "id": "F05",
+      "name": "Esthetician chair",
+      "dimensions": {
+        "width": {
+          "value": 22,
+          "status": "approximate",
+          "source": "user foundation brief, 2026-12-08"
+        },
+        "depth": {
+          "value": 22,
+          "status": "approximate",
+          "source": "user foundation brief, 2026-12-08"
+        },
+        "height": {
+          "value": null,
+          "status": "unknown",
+          "source": "user foundation brief, 2026-12-08"
+        }
+      },
+      "placeholder": true
+    },
+    {
+      "id": "F06",
+      "name": "PowerSpec G541 white gaming PC",
+      "dimensions": {
+        "width": {
+          "value": null,
+          "status": "unknown",
+          "source": "user foundation brief, 2026-12-08"
+        },
+        "depth": {
+          "value": null,
+          "status": "unknown",
+          "source": "user foundation brief, 2026-12-08"
+        },
+        "height": {
+          "value": null,
+          "status": "unknown",
+          "source": "user foundation brief, 2026-12-08"
+        }
+      },
+      "note": "Dimensions not required yet; do not infer."
+    },
+    {
+      "id": "F07",
+      "name": "Main monitor and peripherals",
+      "dimensions": {
+        "width": {
+          "value": null,
+          "status": "unknown",
+          "source": "user foundation brief, 2026-12-08"
+        },
+        "depth": {
+          "value": null,
+          "status": "unknown",
+          "source": "user foundation brief, 2026-12-08"
+        },
+        "height": {
+          "value": null,
+          "status": "unknown",
+          "source": "user foundation brief, 2026-12-08"
+        }
+      },
+      "note": "Dimensions not required yet; do not infer."
+    },
+    {
+      "id": "F08",
+      "name": "Laptop and secondary monitor",
+      "dimensions": {
+        "width": {
+          "value": null,
+          "status": "unknown",
+          "source": "user foundation brief, 2026-12-08"
+        },
+        "depth": {
+          "value": null,
+          "status": "unknown",
+          "source": "user foundation brief, 2026-12-08"
+        },
+        "height": {
+          "value": null,
+          "status": "unknown",
+          "source": "user foundation brief, 2026-12-08"
+        }
+      },
+      "note": "Dimensions not required yet; do not infer."
+    },
+    {
+      "id": "F09",
+      "name": "Govee hygrometer",
+      "dimensions": {
+        "width": {
+          "value": null,
+          "status": "unknown",
+          "source": "user foundation brief, 2026-12-08"
+        },
+        "depth": {
+          "value": null,
+          "status": "unknown",
+          "source": "user foundation brief, 2026-12-08"
+        },
+        "height": {
+          "value": null,
+          "status": "unknown",
+          "source": "user foundation brief, 2026-12-08"
+        }
+      },
+      "note": "Dimensions not required yet; do not infer."
+    },
+    {
+      "id": "F10",
+      "name": "Large plant and stand",
+      "dimensions": {
+        "width": {
+          "value": null,
+          "status": "unknown",
+          "source": "user foundation brief, 2026-12-08"
+        },
+        "depth": {
+          "value": null,
+          "status": "unknown",
+          "source": "user foundation brief, 2026-12-08"
+        },
+        "height": {
+          "value": null,
+          "status": "unknown",
+          "source": "user foundation brief, 2026-12-08"
+        }
+      },
+      "note": "Dimensions not required yet; do not infer."
+    },
+    {
+      "id": "F11",
+      "name": "Whiteboard easel",
+      "dimensions": {
+        "width": {
+          "value": null,
+          "status": "unknown",
+          "source": "user foundation brief, 2026-12-08"
+        },
+        "depth": {
+          "value": null,
+          "status": "unknown",
+          "source": "user foundation brief, 2026-12-08"
+        },
+        "height": {
+          "value": null,
+          "status": "unknown",
+          "source": "user foundation brief, 2026-12-08"
+        }
+      },
+      "note": "Dimensions not required yet; do not infer."
+    },
+    {
+      "id": "F12",
+      "name": "Tower fan",
+      "dimensions": {
+        "width": {
+          "value": null,
+          "status": "unknown",
+          "source": "user foundation brief, 2026-12-08"
+        },
+        "depth": {
+          "value": null,
+          "status": "unknown",
+          "source": "user foundation brief, 2026-12-08"
+        },
+        "height": {
+          "value": null,
+          "status": "unknown",
+          "source": "user foundation brief, 2026-12-08"
+        }
+      },
+      "note": "Dimensions not required yet; do not infer."
+    },
+    {
+      "id": "F13",
+      "name": "Small exercise equipment",
+      "dimensions": {
+        "width": {
+          "value": null,
+          "status": "unknown",
+          "source": "user foundation brief, 2026-12-08"
+        },
+        "depth": {
+          "value": null,
+          "status": "unknown",
+          "source": "user foundation brief, 2026-12-08"
+        },
+        "height": {
+          "value": null,
+          "status": "unknown",
+          "source": "user foundation brief, 2026-12-08"
+        }
+      },
+      "note": "Dimensions not required yet; do not infer."
+    },
+    {
+      "id": "F14",
+      "name": "Curtains",
+      "dimensions": {
+        "width": {
+          "value": null,
+          "status": "unknown",
+          "source": "user foundation brief, 2026-12-08"
+        },
+        "depth": {
+          "value": null,
+          "status": "unknown",
+          "source": "user foundation brief, 2026-12-08"
+        },
+        "height": {
+          "value": null,
+          "status": "unknown",
+          "source": "user foundation brief, 2026-12-08"
+        }
+      },
+      "note": "Dimensions not required yet; do not infer."
+    }
+  ]
+}
