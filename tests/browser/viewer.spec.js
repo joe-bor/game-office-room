@@ -106,6 +106,20 @@ test('desktop renders both plans and supports camera controls', async ({ page })
   expect(errors).toEqual([]);
 });
 
+test('ceiling visibility can be changed independently of the walls', async ({ page }) => {
+  const errors = await openViewer(page);
+  const ceiling = page.getByLabel('Ceiling', { exact: true });
+  await expect(ceiling).not.toBeChecked();
+  await view(page).selectOption('top');
+  await page.getByLabel('Walls').uncheck();
+  const open = await snapshot(page);
+  await ceiling.check();
+  await expectChanged(page, open);
+  await ceiling.uncheck();
+  await expect.poll(async () => (await snapshot(page)).equals(open)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
 test('mobile portrait and landscape support touch and fit the viewport', async ({ browser }) => {
   const page = await browser.newPage({
     viewport: { width: 390, height: 844 },
@@ -146,15 +160,8 @@ test('mobile portrait and landscape support touch and fit the viewport', async (
   const top = await snapshot(page);
   await touch(page, [[0, 0]], [[45, 20]]);
   await expectChanged(page, top);
-  let panned = await snapshot(page);
-  await expect.poll(async () => {
-    const frame = await snapshot(page);
-    const settled = frame.equals(panned);
-    panned = frame;
-    return settled;
-  }).toBe(true);
   await page.getByRole('button', { name: 'Reset camera' }).tap();
-  await expectChanged(page, panned);
+  await expect.poll(async () => (await snapshot(page)).equals(top)).toBe(true);
   const reset = await snapshot(page);
   await touch(page, [[-25, 0], [25, 0]], [[-65, 0], [65, 0]]);
   await expectChanged(page, reset);
