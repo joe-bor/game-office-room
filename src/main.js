@@ -47,13 +47,20 @@ function start(){
       const entry=document.createElement('details'), summary=document.createElement('summary');
       summary.textContent=item.name+' — '+(!item.placed?'unplaced':item.provisional?'provisional':'measured');entry.append(summary);
       if(instance.id===savedId){entry.open=true;savedSummary=summary;}
-      const detail=document.createElement('p');detail.textContent=[item.width,item.depth,item.height].map(n=>n??'unknown').join(' × ')+' in. '+(item.note??'');entry.append(detail);
+      const detail=document.createElement('p');detail.textContent=[item.width,item.depth,item.height].map(n=>n??'unknown').join(' × ')+' in. '+(item.note??'');
+      if (item.photoHeight != null) {
+        detail.textContent += item.heightOverride ? ' Temporary tabletop height.' : ' Provisional tabletop height from photo.';
+        detail.textContent += ' Frame dimensions and placement are provisional.';
+      }
+      entry.append(detail);
       if(item.placed){
         objects.add(furnitureMesh(item));
         const form=document.createElement('form');
         const fields=[['X',item.position[0]],['Z',item.position[2]],['Yaw',item.yaw]];
         if(definition.dimensions.height.value===null)fields.push(['Provisional height',override.height??'']);
-        for(const [name,n] of fields){const label=document.createElement('label'),input=document.createElement('input');label.textContent=name;input.name=name;input.type='number';input.step='any';input.value=n;input.required=name!=='Provisional height';label.append(input);form.append(label);}
+        for(const [name,n] of fields){const label=document.createElement('label'),input=document.createElement('input');label.textContent=name;input.name=name;input.type='number';input.step='any';input.value=n;input.required=name!=='Provisional height';
+          if (name === 'Provisional height' && item.photoHeight != null) input.placeholder=String(item.photoHeight);
+          label.append(input);form.append(label);}
         const save=document.createElement('button');save.textContent='Apply temporary edit';form.append(save);
         const status=document.createElement('p');status.setAttribute('role','status');form.append(status);
         form.addEventListener('submit',e=>{e.preventDefault();const fd=new FormData(form);
