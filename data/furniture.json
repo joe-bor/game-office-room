@@ -174,7 +174,7 @@
           "source": "user foundation brief, 2026-12-08"
         }
       },
-      "note": "Dimensions not required yet; do not infer."
+      "note": "See data/equipment.json for individual equipment dimensions."
     },
     {
       "id": "F07",
@@ -196,7 +196,7 @@
           "source": "user foundation brief, 2026-12-08"
         }
       },
-      "note": "Dimensions not required yet; do not infer."
+      "note": "See data/equipment.json for individual equipment dimensions."
     },
     {
       "id": "F08",
@@ -218,7 +218,7 @@
           "source": "user foundation brief, 2026-12-08"
         }
       },
-      "note": "Dimensions not required yet; do not infer."
+      "note": "See data/equipment.json for individual equipment dimensions."
     },
     {
       "id": "F09",

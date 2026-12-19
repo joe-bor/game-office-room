@@ -252,3 +252,21 @@ test('temporary edits validate, survive layout switches and reset independently'
   await expect(photoHeight).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('unplaced equipment previews stay in the inventory', async ({page}) => {
+  const errors = await openViewer(page);
+  const entries = page.locator('#inventory details').filter({has: page.locator('img')});
+  await expect(entries).toHaveCount(3);
+  for (const entry of await entries.all()) {
+    await expect(entry.locator('summary')).toContainText('unplaced');
+    await entry.locator('summary').click();
+    for (const image of await entry.locator('img').all()) {
+      await expect.poll(() => image.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+      if (process.env.ROOM_CAPTURE_DIR) {
+        const name = (await image.getAttribute('alt')).split(' ')[0];
+        await image.screenshot({path: join(process.env.ROOM_CAPTURE_DIR, name + '.png')});
+      }
+    }
+  }
+  expect(errors).toEqual([]);
+});

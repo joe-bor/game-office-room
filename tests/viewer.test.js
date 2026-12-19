@@ -1,3 +1,4 @@
+import { equipmentModel, attachEquipment } from '../src/equipment.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -184,5 +185,58 @@ test('secondary desk stays flat until a temporary height adds a tabletop plane',
     assert.equal(tabletop.position.y, 28);
     assert.deepEqual(edited.position.toArray(), instance.position.value);
     assert.equal(edited.rotation.y, MathUtils.degToRad(instance.rotationY.value));
+  }
+});
+
+const specs = load('equipment.json').items;
+const equipmentPoses = load('equipment-placements.json');
+test('equipment envelopes match published dimensions and provisional screen scale', () => {
+  const [tower, ktc, dell, acer] = specs;
+  function envelope(object, expected) {
+    const [min, max] = bounds(object);
+    expected.forEach((length, i) => assert.ok(Math.abs(max[i]-min[i]-length) < 1e-5));
+    assert.equal(min[1], 0);
+  }
+  envelope(equipmentModel(tower), [8.5,19.53,18.98]);
+  envelope(equipmentModel(ktc), [617,548,211].map(mm => mm/25.4));
+  envelope(equipmentModel(dell, 0), [389,24.95,274.7].map(mm => mm/25.4));
+  const [min, max] = bounds(equipmentModel(dell));
+  assert.ok(min[2] < -dell.dimensions.depth/2 && max[1] > 10);
+  const [left, right] = bounds(equipmentModel(acer));
+  assert.ok(Math.abs(Math.hypot(right[0]-left[0],right[1])-21) < 1e-5);
+  assert.equal(right[2]-left[2], 0);
+});
+
+test('only supported desk-local poses follow temporary edits in both layouts', () => {
+  for (const layout of layouts) {
+    const poses = equipmentPoses[layout.id];
+    const fixture = Object.fromEntries(specs.map(({id}) => [id, {value:{x:3,z:2,yaw:-30}}]));
+    for (const index of [0,2]) {
+      const instance = layout.instances[index];
+      const build = (overrides, placements) => {
+        const item = describe(instance, def(instance), overrides);
+        const desk = furnitureMesh(item);
+        attachEquipment(desk, item, layout.instances, specs, placements);
+        desk.updateMatrixWorld();
+        return desk;
+      };
+      const edit = {position:[50,0,30],yaw:90,height:32};
+      for (const spec of specs) {
+        assert.equal(build(edit, poses).getObjectByName(spec.id), undefined);
+      }
+      const original = build({}, fixture);
+      assert.equal(Boolean(original.getObjectByName('tower')), index === 0);
+      assert.equal(original.getObjectByName('laptop'), undefined);
+      const desk = build(edit, fixture);
+      const expected = index === 0 ? ['tower','mainMonitor'] : ['laptop'];
+      assert.deepEqual(specs.filter(s => desk.getObjectByName(s.id)).map(s => s.id), expected);
+      for (const id of expected) {
+        const model = desk.getObjectByName(id);
+        const matrix = model.matrixWorld.elements;
+        assert.deepEqual(matrix.slice(12,15), [52,32,27]);
+        assert.ok(Math.abs(matrix[0]-Math.cos(Math.PI/3)) < 1e-6);
+        assert.ok(Math.abs(bounds(model)[0][1]-32) < 1e-5);
+      }
+    }
   }
 });

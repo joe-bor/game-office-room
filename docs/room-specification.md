@@ -37,7 +37,7 @@ Baseline checks passed on Phase 2.2 commit `ae3e830`. The Phase 3.1 Cloud run pa
 | F04 | Office chair | ~26 × ~26 × unknown | Temporary |
 | F05 | Esthetician chair | ~22 × ~22 × unknown | Temporary |
 
-Other inventory F06–F14: white PowerSpec G541 on main desk, monitor/peripherals, laptop/secondary monitor, Govee hygrometer, plant/stand, whiteboard easel, tower fan, exercise equipment, curtains. Dimensions unknown; no fabricated sizes.
+F06–F08 have individual [workstation models](#workstation-equipment). F09–F14 remain unsized (Govee hygrometer, plant and stand, whiteboard easel, tower fan, exercise equipment and curtains).
 
 ### Furniture models
 
@@ -55,3 +55,18 @@ The baseline suite passed on Phase 3.1 main at `c4b6a5a` before editing. Phase 3
 
 ## Layout and unresolved assumptions
 The current layout uses illustrative desk and cabinet positions. The proposed secondary desk is centered along D, leaving the longitudinal middle open in the desk-only view. Positions of chairs and accessories, plant and whiteboard relocation, desk travel ranges, actual overlap depth, fixture and outlet coordinates, and the glass opening and operating clearances remain unknown. Proposed power routing and walkability await verification. The user confirmed the cabinet fits at the lowest displayed setting. The 23.8 in display reading does not establish minimum tabletop elevation or clearance. The enclosed terrace is cold with occasional exterior window and frame condensation. The Govee monitors conditions.
+
+## Workstation equipment
+
+Expand the three equipment entries in Layout inventory for independently scaled previews. The sources below give width × height × depth. The viewer labels its inventory in width × depth × height order. [Equipment data](../data/equipment.json) stores inches, converting millimeters by dividing by 25.4 and rounding to six decimals.
+
+| Inventory | Configuration and evidence | Limits |
+|---|---|---|
+| F06 | White [PowerSpec G541](https://powerspec.com/product/714627), vertical X5 Mesh RGB case. [Micro Center SKU 076893](https://www.microcenter.com/product/714627/g541-gaming-pc) lists 8.50 × 19.53 × 18.98 in under Physical Specifications. | Manufacturer envelope excludes packaging. Window, grille and fan details are illustrative. |
+| F07 | [KTC M27P6](https://us.ktcplay.com/products/27-inch-4k-hdr1400-miniled-gaming-monitor), landscape, stock base assumed. With base 617 × 548 × 211 mm. Without base 617 × 364 × 72 mm. | Installed adjustment and separate base footprint unknown. The illustrative stem and base show the assembled envelope only. |
+| F08 | Dell G7 family confirmed. [G7 15 7588 setup and specifications](https://www.dell.com/support/manuals/en-us/g-series-15-7588-laptop/g7-7588-setupandspecs/dimensions-and-weight?guid=guid-51dfadd3-f84e-4e20-9506-a918bccbcb30&lang=en-us) gives 389 × 24.95 × 274.70 mm closed. | Variant is a provisional proxy. Lid split, rear hinge, keyboard and 110° opening from closed are illustrative. The open lid projects beyond the chassis. |
+| F08 | Acer, user-supplied provisional 21 in diagonal. Assumed 16:9 active area. | Screen plane only. Model, bezel, assembled size, support height and stand footprint unknown. |
+
+The inventory records retain their existing IDs. Individual dimensions live separately from the generic furniture fields because an entry can group multiple devices. [Equipment placements](../data/equipment-placements.json) are keyed by layout and device. A supported placement uses a value of `{x, z, yaw}` in inches from tabletop center and degrees about local +Y. Local +Z faces forward. The layout's parentId selects the desk. Its rendered elevation supplies local Y. Temporary desk edits rebuild these transforms without changing saved data.
+
+Both layouts lack offsets and yaw for every device. I01 has a provisional photo height. I03 needs a tabletop elevation even after positions are supplied. The Acer also needs a supported screen elevation or assembled model before room placement. Obtain these details when evaluating placement. Check actual base footprints and laptop variant only if clearance depends on them.
