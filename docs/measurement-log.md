@@ -19,4 +19,17 @@ All records below originate from the user foundation brief (2026-12-08), unless 
 | Layout transforms | See layout JSON | Assumed, illustrative only; not surveyed |
 | Other dimensions/positions | null | Unknown; no evidence supplied |
 
-Append dated entries when values change: ID/field, prior value, new value, status, source, rationale. Update canonical data and room specification in same commit. Preserve original evidence in references when accessible.
+## Phase 3.2 photo-derived readings (2026-12-11)
+
+The user supplied the following approximate tape readings from private photos. Before this phase, these readings were unrecorded. The originals are kept outside the public repository.
+
+| Record | Reading (in) | Interpretation and uncertainty |
+|---|---|---|
+| F01 visible foot width | About 3¾ | The tape starts at the cabinet side and may include a small gap. Used as the provisional width for each rendered foot. Foot length and offsets still need measurement. |
+| F01 tabletop top | About 25¾ | Visible tabletop edge. Floor-level tape zero and desk setting are unconfirmed. Used as the default rendered elevation. |
+| F01 tabletop underside | About 24¾–25 | Visible tabletop edge with the same tape-zero and desk-setting uncertainty. The rendered underside follows the retained 0.7 in slab thickness, which puts it at 25.05 in. |
+| F02 cabinet top to F01 tabletop underside | About 3 | Visual reference at the photographed edge. Minimum clearance beneath the frame or crossbar is unknown. |
+
+The 23.8 in minimum display reading and the 0.7 in tabletop thickness retain their foundation provenance. Actual minimum tabletop elevation remains unconfirmed. The [room specification](room-specification.md#furniture-models) describes how the readings inform the model.
+
+Append dated entries when values change. Include the field, prior and new values, status, source, and rationale. Update canonical data and the room specification in the same commit. Keep private originals outside this public repository.

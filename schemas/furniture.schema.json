@@ -306,6 +306,31 @@
               }
             ]
           },
+          "photographedConfiguration": {
+            "type": "object",
+            "required": ["tabletopTop", "tabletopUnderside", "footWidth", "cabinetToUndersideGap"],
+            "additionalProperties": false,
+            "properties": {
+              "tabletopTop": { "$ref": "#/$defs/photoLength" },
+              "tabletopUnderside": {
+                "type": "object",
+                "required": ["value", "status", "source"],
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": { "type": "number", "exclusiveMinimum": 0 }
+                  },
+                  "status": { "const": "approximate" },
+                  "source": { "type": "string", "minLength": 1 }
+                }
+              },
+              "footWidth": { "$ref": "#/$defs/photoLength" },
+              "cabinetToUndersideGap": { "$ref": "#/$defs/photoLength" }
+            }
+          },
           "lowestDisplayedHeight": {
             "type": "object",
             "required": [
@@ -382,5 +407,17 @@
     "units",
     "items"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "$defs": {
+    "photoLength": {
+      "type": "object",
+      "required": ["value", "status", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "value": { "type": "number", "exclusiveMinimum": 0 },
+        "status": { "const": "approximate" },
+        "source": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
 }

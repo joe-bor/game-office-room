@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Box3, MathUtils} from "three";
-import { furnitureMesh } from "../src/geometry.js";
+import { furnitureMesh, standingDesk, twoDrawerCabinet } from "../src/geometry.js";
+import { furniturePresentation } from "../src/furniture-presentation.js";
 import { architecture } from "../src/architecture.js";
 import { architecturePresentation } from "../src/architecture-presentation.js";
 import {describe,dimensions,footprintFits} from '../src/model.js';
@@ -11,7 +12,7 @@ const room=load('room.json'), furniture=load('furniture.json');
 const layouts=['current','dual-workstation'].map(n=>load('layouts/'+n+'.json'));
 const def=i=>furniture.items.find(f=>f.id===i.furnitureId);
 test('room axes and independent layouts',()=>{assert.deepEqual(dimensions(room),[216,67,95]);assert.notDeepEqual(layouts[0].instances[2].position,layouts[1].instances[2].position);});
-test('render only positioned items and preserve unknown heights',()=>{for(const layout of layouts){const items=layout.instances.map(i=>describe(i,def(i)));assert.equal(items.filter(i=>i.placed).length,3);assert.equal(items[0].height,null);assert.equal(items[2].height,null);assert(items.filter(i=>i.placed).every(i=>i.provisional&&footprintFits(i,room)));}});
+test('render only positioned items and preserve canonical unknown desk heights',()=>{for(const layout of layouts){const items=layout.instances.map(i=>describe(i,def(i)));assert.equal(items.filter(i=>i.placed).length,3);assert.equal(items[0].height,25.75);assert.equal(def(layout.instances[0]).dimensions.height.value,null);assert.equal(def(layout.instances[0]).lowestDisplayedHeight.value,23.8);assert.equal(items[2].height,null);assert(items.filter(i=>i.placed).every(i=>i.provisional&&footprintFits(i,room)));}});
 test('temporary edits do not mutate canonical instances',()=>{const i=layouts[0].instances[0], before=JSON.stringify(i);const item=describe(i,def(i),{position:[-100,0,0],yaw:0,height:30});assert.equal(footprintFits(item,room),false);assert.equal(item.heightOverride,true);assert.equal(JSON.stringify(i),before);});
 
 const bounds = object => {
@@ -99,7 +100,15 @@ test('cutaway restores walls for the plan and keeps glazing visible', () => {
   assert.deepEqual([a, c, d].map(mesh => mesh.visible), [true, true, true]);
 });
 
-test('both plans render canonical furniture footprints and omit unknown heights', () => {
+test('both plans preserve furniture transforms, footprint bounds and rendered elevations', () => {
+  const worldBounds = {
+    F01: [[0, 0, 13], [28, 25.75, 67]],
+    F02: [[0, 0, 0], [15.75, 21.6, 18.9]],
+    F03: {
+      current: [[89, 0.03, 40], [131, 0.03, 67]],
+      'dual-workstation': [[189, 0.03, 12.5], [216, 0.03, 54.5]],
+    },
+  };
   for (const layout of layouts) {
     for (const instance of layout.instances) {
       const item = describe(instance, def(instance));
@@ -107,9 +116,73 @@ test('both plans render canonical furniture footprints and omit unknown heights'
       const mesh = furnitureMesh(item);
       assert.deepEqual(mesh.position.toArray(), instance.position.value);
       assert.equal(mesh.rotation.y, MathUtils.degToRad(instance.rotationY.value));
-      assert.equal(mesh.children.length, item.height === null ? 1 : 2);
-      assert.equal(mesh.children[0].geometry.parameters.width, item.width);
-      assert.equal(mesh.children[0].geometry.parameters.height, item.depth);
+      const footprint = mesh.getObjectByName('footprint');
+      assert.equal(footprint.geometry.parameters.width, item.width);
+      assert.equal(footprint.geometry.parameters.height, item.depth);
+      assert.deepEqual(bounds(mesh), item.furnitureId === 'F03'
+        ? worldBounds.F03[layout.id] : worldBounds[item.furnitureId]);
+      if (item.furnitureId === 'F02') {
+        // Fronts face into the room along +X in both plans.
+        assert.equal(bounds(mesh.getObjectByName('drawer-upper'))[1][0], 15.75);
+      }
     }
+  }
+});
+
+test('E7 tabletop, posts and feet meet at the configured heights', () => {
+  const instance = layouts[0].instances[0];
+  const definition = def(instance);
+  const item = describe(instance, definition);
+  const model = standingDesk(item);
+  assert.deepEqual(bounds(model.getObjectByName('tabletop')), [[-27, 25.05, -14], [27, 25.75, 14]]);
+
+  const frame = furniturePresentation.deskFrame;
+  for (const side of ['left', 'right']) {
+    const foot = model.getObjectByName(`foot-${side}`);
+    const leg = model.getObjectByName(`leg-${side}`);
+    assert.equal(foot.geometry.parameters.width, 3.75);
+    assert.equal(foot.geometry.parameters.depth, frame.footLength);
+    assert.equal(bounds(foot)[0][1], 0);
+    assert.equal(bounds(foot)[1][1], bounds(leg)[0][1]);
+    assert.equal(bounds(leg)[1][1], 25.05);
+    assert.equal(foot.position.x, leg.position.x);
+    assert.equal(foot.position.z, leg.position.z);
+  }
+  assert.equal(model.children.length, 5);
+
+  for (const height of [0.8, 30]) {
+    const edited = furnitureMesh(describe(instance, definition, { height }));
+    assert.deepEqual(bounds(edited), [[0, 0, 13], [28, height, 67]]);
+    assert.equal(bounds(edited.getObjectByName('leg-left'))[1][1], Math.round((height - 0.7) * 100) / 100);
+  }
+});
+
+test('MALM has two distinct drawer fronts within its full envelope', () => {
+  const instance = layouts[0].instances[1];
+  const cabinet = twoDrawerCabinet(describe(instance, def(instance)));
+  assert.deepEqual(bounds(cabinet), [[-9.45, 0, -7.875], [9.45, 21.6, 7.875]]);
+  const lower = bounds(cabinet.getObjectByName('drawer-lower'));
+  const upper = bounds(cabinet.getObjectByName('drawer-upper'));
+  assert.equal(lower[1][2], 7.875);
+  assert.equal(upper[1][2], 7.875);
+  assert(Math.abs(upper[0][1] - lower[1][1] - furniturePresentation.cabinetFront.drawerGap) < 1e-6);
+  assert.equal(cabinet.children.filter(child => child.name.startsWith('drawer-')).length, 2);
+});
+
+test('secondary desk stays flat until a temporary height adds a tabletop plane', () => {
+  for (const layout of layouts) {
+    const instance = layout.instances[2];
+    const definition = def(instance);
+    const defaultModel = furnitureMesh(describe(instance, definition));
+    assert.equal(defaultModel.children.length, 1);
+    const edited = furnitureMesh(describe(instance, definition, { height: 28 }));
+    const tabletop = edited.getObjectByName('tabletop');
+    assert.equal(edited.children.length, 2);
+    assert.equal(tabletop.geometry.type, 'PlaneGeometry');
+    assert.equal(tabletop.geometry.parameters.width, 42);
+    assert.equal(tabletop.geometry.parameters.height, 27);
+    assert.equal(tabletop.position.y, 28);
+    assert.deepEqual(edited.position.toArray(), instance.position.value);
+    assert.equal(edited.rotation.y, MathUtils.degToRad(instance.rotationY.value));
   }
 });

@@ -1,6 +1,6 @@
 # Room specification
 
-All dimensions are in inches and come from the user foundation brief dated 2026-12-08. Canonical values and provenance are recorded in `data/`. Interior rectangle 216 X × 95 Y × 67 Z; beige tile, flat ceiling.
+All dimensions are in inches. The room survey comes from the user foundation brief dated 2026-12-08. Canonical values and provenance are recorded in `data/`. The interior measures 216 X × 95 Y × 67 Z, with beige tile and a flat ceiling.
 
 | Wall | Plane | Size | Construction |
 |---|---|---|---|
@@ -31,7 +31,7 @@ Baseline checks passed on Phase 2.2 commit `ae3e830`. The Phase 3.1 Cloud run pa
 ## Furniture
 | ID | Item | Width × depth × height | Notes |
 |---|---|---|---|
-| F01 | FlexiSpot E7 | 54 × 28 × unknown | Bamboo, white frame, adjustable, 0.7 tabletop; lowest displayed setting 23.8; at C toward B |
+| F01 | FlexiSpot E7 | 54 × 28 × 25.75 (provisional render) | Bamboo, white frame, adjustable, 0.7 tabletop. Lowest display reading 23.8. Actual minimum elevation unknown. |
 | F02 | IKEA MALM 2-drawer | ~18.9 × ~15.75 × ~21.6 | Wood finish; toward A, partly under desk; confirmed fit at lowest setting |
 | F03 | Secondary standing desk | 42 × 27 × unknown | Bamboo-colored, white frame; currently B, planned D |
 | F04 | Office chair | ~26 × ~26 × unknown | Temporary |
@@ -39,5 +39,19 @@ Baseline checks passed on Phase 2.2 commit `ae3e830`. The Phase 3.1 Cloud run pa
 
 Other inventory F06–F14: white PowerSpec G541 on main desk, monitor/peripherals, laptop/secondary monitor, Govee hygrometer, plant/stand, whiteboard easel, tower fan, exercise equipment, curtains. Dimensions unknown; no fabricated sizes.
 
+### Furniture models
+
+- **FlexiSpot E7.** The bamboo tabletop, white posts, and floor feet are separate meshes. The tabletop renders at the approximate photographed elevation of 25¾ in. The retained 0.7 in thickness yields a 25.05 in rendered underside. The 3¾ in foot width is provisional and the tape may include a gap. Both feet use that width. Foot length and height, leg profile and inset, and the frame depth offset are configurable provisional geometry. A temporary tabletop height adjusts the posts. At very low temporary heights the feet also shorten to fit the space beneath the tabletop. The crossbar and controls are omitted.
+- **IKEA MALM.** The wood-finish cabinet retains the approximate 18.9 × 15.75 × 21.6 in envelope, with two drawer fronts facing local +Z. Front thickness, edge reveals, and the gap between drawers are configurable provisional geometry. No drawer interiors or hardware are modeled.
+- **Secondary desk.** The 42 × 27 in footprint uses the bamboo tone of the tabletop. An optional temporary height adds a tabletop plane. The tabletop elevation and thickness, legs, and feet await measurements.
+
+Provisional geometry lives in [furniture-presentation.js](../src/furniture-presentation.js). The modeled tabletop underside sits about 3.45 in above the modeled cabinet top where the two envelopes overlap. The user observed about 3 in at the photographed edge. Minimum clearance beneath the E7 frame or crossbar is unknown. See the [measurement log](measurement-log.md#phase-32-photo-derived-readings-2026-12-11) for tape uncertainty and provenance.
+
+To refine the E7, measure the floor-to-top and floor-to-underside elevations with tape zero on the floor and the display reading recorded, including at its lowest stop. Measure clear space beneath the frame and crossbar, the foot width without an adjacent gap, foot length and height, post sections, and the distances from each foot and post to the tabletop edges. Record the cabinet's exact envelope, its offset from the desk, and its drawer-front profile. Record the secondary tabletop height and thickness and the frame and foot dimensions and offsets.
+
+### Phase 3.2 validation
+
+The baseline suite passed on Phase 3.1 main at `c4b6a5a` before editing. Phase 3.2 passed three Python data checks, ten JavaScript tests, and four Chromium browser checks against the production build at `/game-office-room/`. Geometry checks cover components, elevation, and placement in both layouts. Browser checks cover desktop camera and visibility controls, mobile portrait and landscape touch behavior, and temporary edits and resets. Captures cover both layouts in perspective and top-down views, plus mobile portrait and landscape. Vite reports the existing chunk-size warning.
+
 ## Layout and unresolved assumptions
-The current layout uses illustrative desk/cabinet positions based on descriptions only; photos were not accessible. Proposed secondary desk is centered at D, leaving longitudinal middle open in the simplified desk-only view. Positions of chairs and accessories, plant/whiteboard relocation, true desk heights and travel ranges, leg locations, overlap depth, fixture/outlet coordinates, actual glass opening and operating clearances remain unknown. Proposed power routing and walkability not verified. Cabinet fit is user-confirmed, not established by assumed geometry. At the displayed minimum, nominal underside would be 23.1 if display equals tabletop height; nominal cabinet clearance would be 1.5, not a measured clearance. Environment: cold enclosed terrace, occasional exterior window/frame condensation; Govee monitoring; environmental planning deferred.
+The current layout uses illustrative desk and cabinet positions. The proposed secondary desk is centered along D, leaving the longitudinal middle open in the desk-only view. Positions of chairs and accessories, plant and whiteboard relocation, desk travel ranges, actual overlap depth, fixture and outlet coordinates, and the glass opening and operating clearances remain unknown. Proposed power routing and walkability await verification. The user confirmed the cabinet fits at the lowest displayed setting. The 23.8 in display reading does not establish minimum tabletop elevation or clearance. The enclosed terrace is cold with occasional exterior window and frame condensation. The Govee monitors conditions.

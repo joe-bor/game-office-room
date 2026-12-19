@@ -37,7 +37,29 @@
         "status": "measured",
         "source": "user foundation brief, 2026-12-08"
       },
-      "note": "Displayed setting is not independently verified tabletop elevation."
+      "photographedConfiguration": {
+        "tabletopTop": {
+          "value": 25.75,
+          "status": "approximate",
+          "source": "User's Phase 3.2 photo-derived tape reading at the visible edge. Floor-level tape zero and desk setting are unconfirmed."
+        },
+        "tabletopUnderside": {
+          "value": [24.75, 25],
+          "status": "approximate",
+          "source": "User's Phase 3.2 photo-derived tape range at the visible edge. Floor-level tape zero and desk setting are unconfirmed."
+        },
+        "footWidth": {
+          "value": 3.75,
+          "status": "approximate",
+          "source": "User's Phase 3.2 photo-derived reading across a visible foot. The tape starts at the cabinet side and may include a small gap."
+        },
+        "cabinetToUndersideGap": {
+          "value": 3,
+          "status": "approximate",
+          "source": "User's Phase 3.2 photo-derived reading at the tabletop edge. Minimum clearance beneath the frame or crossbar is unknown."
+        }
+      },
+      "note": "Minimum tabletop elevation is unconfirmed."
     },
     {
       "id": "F02",
