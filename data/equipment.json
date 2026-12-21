@@ -1,0 +1,71 @@
+{
+  "units": "in",
+  "items": [
+    {
+      "id": "tower",
+      "furnitureId": "F06",
+      "name": "PowerSpec G541 · X5 Mesh RGB",
+      "source": "https://www.microcenter.com/product/714627/g541-gaming-pc",
+      "status": "manufacturer",
+      "dimensions": {
+        "width": 8.5,
+        "height": 19.53,
+        "depth": 18.98
+      }
+    },
+    {
+      "id": "mainMonitor",
+      "furnitureId": "F07",
+      "name": "KTC M27P6 · stock stand",
+      "source": "https://us.ktcplay.com/products/27-inch-4k-hdr1400-miniled-gaming-monitor",
+      "status": "derived",
+      "dimensions": {
+        "width": 24.291339,
+        "height": 21.574803,
+        "depth": 8.307087
+      },
+      "panel": {
+        "width": 24.291339,
+        "height": 14.330709,
+        "depth": 2.834646
+      },
+      "standFootprint": {
+        "value": null,
+        "status": "unknown"
+      }
+    },
+    {
+      "id": "laptop",
+      "furnitureId": "F08",
+      "name": "Dell G7 · provisional 15 7588",
+      "source": "https://www.dell.com/support/manuals/en-us/g-series-15-7588-laptop/g7-7588-setupandspecs/dimensions-and-weight?guid=guid-51dfadd3-f84e-4e20-9506-a918bccbcb30&lang=en-us",
+      "status": "assumed",
+      "dimensions": {
+        "width": 15.314961,
+        "height": 0.982283,
+        "depth": 10.814961
+      },
+      "openingDegrees": 110
+    },
+    {
+      "id": "secondaryMonitor",
+      "furnitureId": "F08",
+      "name": "Acer · provisional screen only",
+      "source": "User estimate, Phase 3.3",
+      "status": "assumed",
+      "diagonal": 21,
+      "aspect": [
+        16,
+        9
+      ],
+      "dimensions": {
+        "value": null,
+        "status": "unknown"
+      },
+      "standFootprint": {
+        "value": null,
+        "status": "unknown"
+      }
+    }
+  ]
+}

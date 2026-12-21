@@ -1,4 +1,8 @@
 import * as THREE from 'three';
+import equipment from '../data/equipment.json';
+import placements from '../data/equipment-placements.json';
+import {attachEquipment} from './equipment.js';
+import {equipmentDetails} from './equipment-preview.js';
 import room from '../data/room.json';
 import furniture from '../data/furniture.json';
 import current from '../data/layouts/current.json';
@@ -52,9 +56,14 @@ function start(){
         detail.textContent += item.heightOverride ? ' Temporary tabletop height.' : ' Provisional tabletop height from photo.';
         detail.textContent += ' Frame dimensions and placement are provisional.';
       }
+      const specs = equipment.items.filter(spec => spec.furnitureId === item.furnitureId);
+      if (specs.length) detail.textContent = instance.note + ' Illustrative previews, independently scaled.';
       entry.append(detail);
+      equipmentDetails(entry, specs);
       if(item.placed){
-        objects.add(furnitureMesh(item));
+        const mesh = furnitureMesh(item);
+        attachEquipment(mesh, item, layout.instances, equipment.items, placements[layout.id]);
+        objects.add(mesh);
         const form=document.createElement('form');
         const fields=[['X',item.position[0]],['Z',item.position[2]],['Yaw',item.yaw]];
         if(definition.dimensions.height.value===null)fields.push(['Provisional height',override.height??'']);

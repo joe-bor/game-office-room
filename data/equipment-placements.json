@@ -1,0 +1,38 @@
+{
+  "current": {
+    "tower": {
+      "value": null,
+      "status": "unknown"
+    },
+    "mainMonitor": {
+      "value": null,
+      "status": "unknown"
+    },
+    "laptop": {
+      "value": null,
+      "status": "unknown"
+    },
+    "secondaryMonitor": {
+      "value": null,
+      "status": "unknown"
+    }
+  },
+  "dual-workstation": {
+    "tower": {
+      "value": null,
+      "status": "unknown"
+    },
+    "mainMonitor": {
+      "value": null,
+      "status": "unknown"
+    },
+    "laptop": {
+      "value": null,
+      "status": "unknown"
+    },
+    "secondaryMonitor": {
+      "value": null,
+      "status": "unknown"
+    }
+  }
+}
