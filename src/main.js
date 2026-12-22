@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {placementIssue} from './placement.js';
 import equipment from '../data/equipment.json';
 import placements from '../data/equipment-placements.json';
 import {attachEquipment} from './equipment.js';
@@ -41,13 +42,39 @@ function start(){
   const rig=cameraRig(viewport,renderer,dimensions(room),invalidate);
   renderer.domElement.addEventListener('webglcontextrestored',invalidate);
   new ResizeObserver(()=>rig.resize()).observe(viewport);
+  function buildLayout(layout, overrides) {
+    const poses = {...placements[layout.id]};
+    for (const {id} of equipment.items) {
+      if (overrides.has(id)) poses[id] = {status:'temporary',value:overrides.get(id)};
+    }
+    const desks = layout.instances.map(instance => {
+      const item = describe(instance,definitions.get(instance.furnitureId),overrides.get(instance.id));
+      if (!item.placed) return {instance,item};
+      const mesh = furnitureMesh(item);
+      attachEquipment(mesh,item,layout.instances,equipment.items,poses);
+      return {instance,item,mesh};
+    });
+    return {poses,desks};
+  }
+
   function renderLayout(savedId){
     let savedSummary;
     clear(objects);$('inventory').replaceChildren();
     const layout=layouts[$('layout').value], overrides=edits.get(layout.id);
-    for(const instance of layout.instances){
+    const {poses,desks} = buildLayout(layout, overrides);
+    function apply(key, draft, instance, status) {
+      const candidate = buildLayout(layout,new Map(overrides).set(key,draft));
+      const models = candidate.desks.filter(row => row.mesh);
+      const issue = placementIssue(models,equipment.items,dimensions(room));
+      for (const {mesh} of models) clear(mesh);
+      if (issue) return status.textContent = issue;
+      overrides.set(key,draft);
+      renderLayout(instance.id);
+      $('edit-status').textContent='Temporary edit applied.';
+    }
+    for(const {instance,item,mesh} of desks){
       const definition=definitions.get(instance.furnitureId), override=overrides.get(instance.id)??{};
-      const item=describe(instance,definition,override);
+
       const entry=document.createElement('details'), summary=document.createElement('summary');
       summary.textContent=item.name+' — '+(!item.placed?'unplaced':item.provisional?'provisional':'measured');entry.append(summary);
       if(instance.id===savedId){entry.open=true;savedSummary=summary;}
@@ -56,17 +83,24 @@ function start(){
         detail.textContent += item.heightOverride ? ' Temporary tabletop height.' : ' Provisional tabletop height from photo.';
         detail.textContent += ' Frame dimensions and placement are provisional.';
       }
+      if (definition.dimensions.height.status === 'assumed') {
+        detail.textContent += item.heightOverride ? ' Temporary tabletop height.' : ' Assumed tabletop height.';
+      }
       const specs = equipment.items.filter(spec => spec.furnitureId === item.furnitureId);
+      const attached = specs.filter(spec => desks.some(row => row.mesh?.getObjectByName(spec.id)));
+      if (attached.length) {
+        const labels = attached.map(({id}) => poses[id].status === 'measured' ? 'confirmed' :
+          poses[id].status === 'temporary' ? 'temporary' : 'estimated');
+        summary.textContent = item.name+' — '+[...new Set(labels)].join(' / ');
+      }
       if (specs.length) detail.textContent = instance.note + ' Illustrative previews, independently scaled.';
       entry.append(detail);
-      equipmentDetails(entry, specs);
+      equipmentDetails(entry, specs, poses, attached, (id,draft,status) => apply(id,draft,instance,status));
       if(item.placed){
-        const mesh = furnitureMesh(item);
-        attachEquipment(mesh, item, layout.instances, equipment.items, placements[layout.id]);
         objects.add(mesh);
         const form=document.createElement('form');
         const fields=[['X',item.position[0]],['Z',item.position[2]],['Yaw',item.yaw]];
-        if(definition.dimensions.height.value===null)fields.push(['Provisional height',override.height??'']);
+        if(definition.adjustable || definition.dimensions.height.value===null)fields.push(['Provisional height',override.height??'']);
         for(const [name,n] of fields){const label=document.createElement('label'),input=document.createElement('input');label.textContent=name;input.name=name;input.type='number';input.step='any';input.value=n;input.required=name!=='Provisional height';
           if (name === 'Provisional height' && item.photoHeight != null) input.placeholder=String(item.photoHeight);
           label.append(input);form.append(label);}
@@ -77,8 +111,7 @@ function start(){
           const height=fd.get('Provisional height');if(height!==null&&height!=='')draft.height=Number(height);
           const candidate=describe(instance,definition,draft);
           if(!footprintFits(candidate,room)||(draft.height!=null&&draft.height<=Math.max(0,item.thickness??0))){status.textContent='Invalid dimensions or outside room bounds.';return;}
-          overrides.set(instance.id,draft);renderLayout(instance.id);
-          $('edit-status').textContent=item.name+' temporary edit applied.';
+          apply(instance.id,draft,instance,status);
         });entry.append(form);
       }
       $('inventory').append(entry);

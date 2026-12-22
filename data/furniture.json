@@ -101,9 +101,9 @@
           "source": "user foundation brief, 2026-12-08"
         },
         "height": {
-          "value": null,
-          "status": "unknown",
-          "source": "user foundation brief, 2026-12-08"
+          "value": 29.5,
+          "status": "assumed",
+          "source": "Phase 3.4 seated midpoint of 29–30 in"
         }
       },
       "adjustable": true,

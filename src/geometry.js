@@ -58,10 +58,10 @@ export function furnitureMesh(item){
   } else if (item.furnitureId === 'F02' && item.height != null) {
     group.add(twoDrawerCabinet(item));
   } else if (item.height != null) {
-    // A temporary height on a footprint-only desk defines a tabletop plane or known slab.
-    const desk=item.heightOverride;
+    // Keep an unknown tabletop thickness as a surface at the support height.
+    const desk=item.heightOverride || item.furnitureId === "F03";
     const thickness=desk?item.thickness:item.height;
-    const mesh=thickness!=null?new THREE.Mesh(new THREE.BoxGeometry(item.width,thickness,item.depth),mat(bamboo,.72)):plane(item.width,item.depth,bamboo,.72);
+    const mesh=thickness!=null?new THREE.Mesh(new THREE.BoxGeometry(item.width,thickness,item.depth),mat(bamboo,.72)):plane(item.width,item.depth,bamboo);
     mesh.name='tabletop';
     if(thickness==null){mesh.rotation.x=-Math.PI/2;mesh.position.y=item.height;}
     else mesh.position.y=item.height-thickness/2;

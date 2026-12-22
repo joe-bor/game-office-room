@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["units", "items"],
+  "properties": {
+    "units": {"const": "in"},
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "furnitureId", "name", "status", "source", "dimensions"],
+        "properties": {
+          "id": {"type": "string"},
+          "furnitureId": {"type": "string"},
+          "name": {"type": "string"},
+          "status": {"enum": ["manufacturer", "measured", "derived", "assumed"]},
+          "source": {"type": "string", "minLength": 1},
+          "dimensions": {"$ref": "#/$defs/box"},
+          "panel": {"$ref": "#/$defs/box"},
+          "openingDegrees": {"type": "number", "minimum": 0, "maximum": 180},
+          "standFootprint": {
+            "type": "object",
+            "required": ["value", "status"],
+            "properties": {
+              "status": {"enum": ["assumed", "derived", "measured", "manufacturer"]},
+              "value": {"$ref": "#/$defs/base"}
+            }
+          }
+        },
+        "if": {"properties": {"id": {"enum": ["mainMonitor", "secondaryMonitor"]}}},
+        "then": {"required": ["standFootprint", "panel"]}
+      }
+    }
+  },
+  "$defs": {
+    "length": {"type": "number", "exclusiveMinimum": 0},
+    "base": {
+      "type": "object",
+      "required": ["width", "depth"],
+      "properties": {
+        "width": {"$ref": "#/$defs/length"},
+        "depth": {"$ref": "#/$defs/length"}
+      }
+    },
+    "box": {
+      "allOf": [{"$ref": "#/$defs/base"}],
+      "required": ["height"],
+      "properties": {"height": {"$ref": "#/$defs/length"}}
+    }
+  }
+}

@@ -1,38 +1,78 @@
 {
   "current": {
     "tower": {
-      "value": null,
-      "status": "unknown"
+      "value": {
+        "x": 21,
+        "z": -2,
+        "yaw": 0
+      },
+      "status": "derived",
+      "source": "Phase 3.4 measurement log: assumed right edge and rear margins, square to desk"
     },
     "mainMonitor": {
-      "value": null,
-      "status": "unknown"
+      "value": {
+        "x": 0,
+        "z": -7,
+        "yaw": 0
+      },
+      "status": "derived",
+      "source": "Phase 3.4 measurement log: assumed center and seated target, calculated yaw"
     },
     "laptop": {
-      "value": null,
-      "status": "unknown"
+      "value": {
+        "x": 8,
+        "z": -5,
+        "yaw": 180
+      },
+      "status": "derived",
+      "source": "Phase 3.4 measurement log: assumed center and seated target, calculated yaw"
     },
     "secondaryMonitor": {
-      "value": null,
-      "status": "unknown"
+      "value": {
+        "x": -11.5,
+        "z": 4,
+        "yaw": 146.98
+      },
+      "status": "derived",
+      "source": "Phase 3.4 measurement log: assumed center and seated target, calculated yaw"
     }
   },
   "dual-workstation": {
     "tower": {
-      "value": null,
-      "status": "unknown"
+      "value": {
+        "x": 21,
+        "z": -1.5,
+        "yaw": 0
+      },
+      "status": "derived",
+      "source": "Phase 3.4 measurement log: assumed right edge and rear margins, square to desk"
     },
     "mainMonitor": {
-      "value": null,
-      "status": "unknown"
+      "value": {
+        "x": 0,
+        "z": -7.5,
+        "yaw": 0
+      },
+      "status": "derived",
+      "source": "Phase 3.4 measurement log: assumed center and seated target, calculated yaw"
     },
     "laptop": {
-      "value": null,
-      "status": "unknown"
+      "value": {
+        "x": -7.5,
+        "z": 5.5,
+        "yaw": 0
+      },
+      "status": "derived",
+      "source": "Phase 3.4 measurement log: assumed center and seated target, calculated yaw"
     },
     "secondaryMonitor": {
-      "value": null,
-      "status": "unknown"
+      "value": {
+        "x": 11.5,
+        "z": -4,
+        "yaw": -32.35
+      },
+      "status": "derived",
+      "source": "Phase 3.4 measurement log: assumed center and seated target, calculated yaw"
     }
   }
 }

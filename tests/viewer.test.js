@@ -1,3 +1,4 @@
+import {supportFits,placementIssue,solids} from '../src/placement.js';
 import { equipmentModel, attachEquipment } from '../src/equipment.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,7 +14,7 @@ const room=load('room.json'), furniture=load('furniture.json');
 const layouts=['current','dual-workstation'].map(n=>load('layouts/'+n+'.json'));
 const def=i=>furniture.items.find(f=>f.id===i.furnitureId);
 test('room axes and independent layouts',()=>{assert.deepEqual(dimensions(room),[216,67,95]);assert.notDeepEqual(layouts[0].instances[2].position,layouts[1].instances[2].position);});
-test('render only positioned items and preserve canonical unknown desk heights',()=>{for(const layout of layouts){const items=layout.instances.map(i=>describe(i,def(i)));assert.equal(items.filter(i=>i.placed).length,3);assert.equal(items[0].height,25.75);assert.equal(def(layout.instances[0]).dimensions.height.value,null);assert.equal(def(layout.instances[0]).lowestDisplayedHeight.value,23.8);assert.equal(items[2].height,null);assert(items.filter(i=>i.placed).every(i=>i.provisional&&footprintFits(i,room)));}});
+test('render positioned furniture with photo and assumed desk heights',()=>{for(const layout of layouts){const items=layout.instances.map(i=>describe(i,def(i)));assert.equal(items.filter(i=>i.placed).length,3);assert.equal(items[0].height,25.75);assert.equal(def(layout.instances[0]).dimensions.height.value,null);assert.equal(def(layout.instances[0]).lowestDisplayedHeight.value,23.8);assert.equal(items[2].height,29.5);assert(items.filter(i=>i.placed).every(i=>i.provisional&&footprintFits(i,room)));}});
 test('temporary edits do not mutate canonical instances',()=>{const i=layouts[0].instances[0], before=JSON.stringify(i);const item=describe(i,def(i),{position:[-100,0,0],yaw:0,height:30});assert.equal(footprintFits(item,room),false);assert.equal(item.heightOverride,true);assert.equal(JSON.stringify(i),before);});
 
 const bounds = object => {
@@ -106,8 +107,8 @@ test('both plans preserve furniture transforms, footprint bounds and rendered el
     F01: [[0, 0, 13], [28, 25.75, 67]],
     F02: [[0, 0, 0], [15.75, 21.6, 18.9]],
     F03: {
-      current: [[89, 0.03, 40], [131, 0.03, 67]],
-      'dual-workstation': [[189, 0.03, 12.5], [216, 0.03, 54.5]],
+      current: [[89, 0.03, 40], [131, 29.5, 67]],
+      'dual-workstation': [[189, 0.03, 12.5], [216, 29.5, 54.5]],
     },
   };
   for (const layout of layouts) {
@@ -170,12 +171,12 @@ test('MALM has two distinct drawer fronts within its full envelope', () => {
   assert.equal(cabinet.children.filter(child => child.name.startsWith('drawer-')).length, 2);
 });
 
-test('secondary desk stays flat until a temporary height adds a tabletop plane', () => {
+test('secondary tabletop elevation is editable', () => {
   for (const layout of layouts) {
     const instance = layout.instances[2];
     const definition = def(instance);
     const defaultModel = furnitureMesh(describe(instance, definition));
-    assert.equal(defaultModel.children.length, 1);
+    assert.equal(defaultModel.getObjectByName('tabletop').position.y, 29.5);
     const edited = furnitureMesh(describe(instance, definition, { height: 28 }));
     const tabletop = edited.getObjectByName('tabletop');
     assert.equal(edited.children.length, 2);
@@ -202,8 +203,8 @@ test('equipment envelopes match published dimensions and provisional screen scal
   envelope(equipmentModel(dell, 0), [389,24.95,274.7].map(mm => mm/25.4));
   const [min, max] = bounds(equipmentModel(dell));
   assert.ok(min[2] < -dell.dimensions.depth/2 && max[1] > 10);
-  const [left, right] = bounds(equipmentModel(acer));
-  assert.ok(Math.abs(Math.hypot(right[0]-left[0],right[1])-21) < 1e-5);
+  const [left, right] = bounds(equipmentModel(acer).getObjectByName('display'));
+  assert.ok(Math.abs(Math.hypot(right[0]-left[0],right[1]-left[1])-21) < 1e-5);
   assert.equal(right[2]-left[2], 0);
 });
 
@@ -222,13 +223,13 @@ test('only supported desk-local poses follow temporary edits in both layouts', (
       };
       const edit = {position:[50,0,30],yaw:90,height:32};
       for (const spec of specs) {
-        assert.equal(build(edit, poses).getObjectByName(spec.id), undefined);
+        assert.equal(build(edit, {}).getObjectByName(spec.id), undefined);
       }
-      const original = build({}, fixture);
+      const original = build({}, poses);
       assert.equal(Boolean(original.getObjectByName('tower')), index === 0);
-      assert.equal(original.getObjectByName('laptop'), undefined);
+      assert.equal(Boolean(original.getObjectByName('laptop')), index === 2);
       const desk = build(edit, fixture);
-      const expected = index === 0 ? ['tower','mainMonitor'] : ['laptop'];
+      const expected = index === 0 ? ['tower','mainMonitor'] : ['laptop','secondaryMonitor'];
       assert.deepEqual(specs.filter(s => desk.getObjectByName(s.id)).map(s => s.id), expected);
       for (const id of expected) {
         const model = desk.getObjectByName(id);
@@ -239,4 +240,64 @@ test('only supported desk-local poses follow temporary edits in both layouts', (
       }
     }
   }
+});
+
+test('rotated support uses the stand and respects inset edges', () => {
+  const desk = {width:12,depth:10};
+  const fits = yaw => supportFits(desk,specs[1],{x:0,z:0,yaw},.5);
+  assert.ok(fits(0));
+  assert.ok(!fits(90));
+  assert.ok(!fits(45));
+});
+
+for (const layout of layouts) test(layout.id+' supports all four equipment models', () => {
+  const poses = equipmentPoses[layout.id];
+  const desks = [0,2].map(index => {
+    const instance = layout.instances[index];
+    const item = describe(instance,def(instance));
+    const mesh = furnitureMesh(item);
+    attachEquipment(mesh,item,layout.instances,specs,poses);
+    return {item,mesh};
+  });
+  const issue = () => placementIssue(desks,specs,dimensions(room));
+  assert.equal(issue(),undefined);
+  for (const [i,spec] of specs.entries()) {
+    const {mesh,item} = desks[i<2 ? 0 : 1];
+    const device = mesh.getObjectByName(spec.id);
+    assert.equal(poses[spec.id].status,'derived');
+    assert.ok(supportFits(item,spec,poses[spec.id].value,1));
+    assert.equal(device.position.y,i<2 ? 25.75 : 29.5);
+    assert.ok(Math.abs(bounds(device)[0][1]-item.height)<1e-5);
+    assert.ok(solids(device).length >= (spec.panel ? 3 : 1));
+  }
+  const laptop = desks[1].mesh.getObjectByName('laptop');
+  const acer = desks[1].mesh.getObjectByName('secondaryMonitor');
+  // Padded solids exercise the stand, panel and inclined lid separately.
+  const padded = model => solids(model).map(box => {
+    box.halfSize.addScalar(.5);
+    return box;
+  });
+  assert.ok(padded(laptop).every(a => padded(acer).every(b => !a.intersectsOBB(b))));
+  const targetZ = layout.id === 'current' ? -26 : 26;
+  const yaw = Math.atan2(laptop.position.x-acer.position.x,targetZ-acer.position.z);
+  assert.ok(Math.abs(MathUtils.radToDeg(yaw-acer.rotation.y))<.005);
+  const tower = desks[0].mesh.getObjectByName('tower');
+  assert.ok(bounds(tower)[0][0]>=2);
+  tower.position.x=0;
+  assert.match(issue(),/collision/);
+  tower.position.x=26;
+  assert.match(issue(),/outside tabletop/);
+  tower.position.x=21;
+  tower.position.y++;
+  assert.match(issue(),/height/);
+});
+
+test('Acer envelope follows the assumed bezel and stand proportions', () => {
+  const {panel,dimensions,standFootprint,assumptions} = specs[3];
+  assert.equal(panel.depth,assumptions.panelDepth);
+  assert.equal(panel.width,dimensions.width);
+  assert.ok(Math.abs(panel.height+assumptions.panelClearance-dimensions.height)<1e-6);
+  assert.equal(standFootprint.value.depth,dimensions.depth);
+  assert.equal(standFootprint.status,'assumed');
+  assert.equal(specs[1].standFootprint.status,'assumed');
 });
