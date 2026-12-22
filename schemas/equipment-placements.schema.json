@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["current", "dual-workstation"],
+  "additionalProperties": {"$ref": "#/$defs/layout"},
+  "$defs": {
+    "layout": {
+      "type": "object",
+      "required": ["tower", "mainMonitor", "laptop", "secondaryMonitor"],
+      "additionalProperties": {
+        "type": "object",
+        "required": ["status", "value", "source"],
+        "additionalProperties": false,
+        "properties": {
+          "source": {"type": "string", "minLength": 1},
+          "status": {"enum": ["assumed", "derived", "measured"]},
+          "value": {
+            "type": "object",
+            "required": ["x", "z", "yaw"],
+            "properties": {
+              "x": {"type": "number"},
+              "z": {"type": "number"},
+              "yaw": {"type": "number"}
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    }
+  }
+}

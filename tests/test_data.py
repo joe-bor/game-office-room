@@ -8,7 +8,7 @@ class Foundation(unittest.TestCase):
     def setUp(self):
         self.room=load('data/room.json'); self.items=load('data/furniture.json'); self.layouts=[load('data/layouts/'+x+'.json') for x in ['current','dual-workstation']]
     def test_schemas(self):
-        for name,doc in [('room',self.room),('furniture',self.items),*[( 'layout',l) for l in self.layouts]]:
+        for name,doc in [('equipment',load('data/equipment.json')),('equipment-placements',load('data/equipment-placements.json')),('room',self.room),('furniture',self.items),*[( 'layout',l) for l in self.layouts]]:
             schema=load('schemas/'+name+'.schema.json'); Draft202012Validator.check_schema(schema); Draft202012Validator(schema).validate(doc)
     def test_architecture(self):
         L,W,H=[val(self.room['dimensions'][k]) for k in ['length','width','height']]; walls={w['id']:w for w in self.room['walls']}; self.assertEqual(len(self.room['walls']),4); self.assertEqual(set(walls),set('ABCD'))

@@ -30,8 +30,11 @@
         "depth": 2.834646
       },
       "standFootprint": {
-        "value": null,
-        "status": "unknown"
+        "value": {
+          "width": 9.5,
+          "depth": 8.307087
+        },
+        "status": "assumed"
       }
     },
     {
@@ -50,21 +53,36 @@
     {
       "id": "secondaryMonitor",
       "furnitureId": "F08",
-      "name": "Acer · provisional screen only",
-      "source": "User estimate, Phase 3.3",
-      "status": "assumed",
+      "name": "Acer · provisional 21 in",
+      "source": "User diagonal estimate and assumed proportions, see Phase 3.4 measurement log",
+      "status": "derived",
       "diagonal": 21,
       "aspect": [
         16,
         9
       ],
       "dimensions": {
-        "value": null,
-        "status": "unknown"
+        "width": 19.103086,
+        "height": 15.095486,
+        "depth": 7
       },
       "standFootprint": {
-        "value": null,
-        "status": "unknown"
+        "value": {
+          "width": 8,
+          "depth": 7
+        },
+        "status": "assumed"
+      },
+      "panel": {
+        "width": 19.103086,
+        "height": 11.095486,
+        "depth": 1.6
+      },
+      "assumptions": {
+        "status": "assumed",
+        "bezel": 0.4,
+        "panelClearance": 4,
+        "panelDepth": 1.6
       }
     }
   ]

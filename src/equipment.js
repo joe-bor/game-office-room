@@ -32,13 +32,16 @@ export function equipmentModel(spec, opening = spec.openingDegrees) {
       }
       break;
     }
+    case 'secondaryMonitor':
     case 'mainMonitor': {
+      const base = spec.standFootprint.value;
       const panel = spec.panel;
       const z = (d-panel.depth)/2;
       part('panel', panel.width, panel.height, panel.depth, graphite, 0, h-panel.height/2, z);
-      part('display', w*.97, panel.height*.92, 0, glass, 0, h-panel.height/2, d/2);
-      part('stem', w*.07, h*.55, d*.16, graphite, 0, h*.275, d*.06);
-      part('illustrative base', w*.41, h*.02, d, graphite, 0, h*.01, 0);
+      const bezel = spec.assumptions?.bezel;
+      part('display', bezel ? w-2*bezel : w*.97, bezel ? panel.height-2*bezel : panel.height*.92, 0, glass, 0, h-panel.height/2, d/2);
+      part('stem', w*.07, h*.55, d*.16, graphite, 0, h*.275, d/2-panel.depth-d*.07);
+      part('base', base.width, h*.02, base.depth, graphite, 0, h*.01, 0);
       break;
     }
     case 'laptop': {
@@ -54,12 +57,6 @@ export function equipmentModel(spec, opening = spec.openingDegrees) {
       group.add(hinge);
       part('lid', w, lid, d, graphite, 0, lid/2, d/2, hinge);
       part('display', w*.94, d*.8, 0, glass, 0, 0, d/2, hinge).rotation.x = Math.PI/2;
-      break;
-    }
-    case 'secondaryMonitor': {
-      const [x,y] = spec.aspect;
-      const scale = spec.diagonal / Math.hypot(x,y);
-      part('screen only', x*scale, y*scale, 0, glass, 0, y*scale/2, 0);
       break;
     }
     default: throw new Error('Unknown equipment model ' + spec.id);

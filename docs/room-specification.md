@@ -33,7 +33,7 @@ Baseline checks passed on Phase 2.2 commit `ae3e830`. The Phase 3.1 Cloud run pa
 |---|---|---|---|
 | F01 | FlexiSpot E7 | 54 × 28 × 25.75 (provisional render) | Bamboo, white frame, adjustable, 0.7 tabletop. Lowest display reading 23.8. Actual minimum elevation unknown. |
 | F02 | IKEA MALM 2-drawer | ~18.9 × ~15.75 × ~21.6 | Wood finish; toward A, partly under desk; confirmed fit at lowest setting |
-| F03 | Secondary standing desk | 42 × 27 × unknown | Bamboo-colored, white frame; currently B, planned D |
+| F03 | Secondary standing desk | 42 × 27 × 29.5 (assumed) | Bamboo-colored, white frame; currently B, planned D |
 | F04 | Office chair | ~26 × ~26 × unknown | Temporary |
 | F05 | Esthetician chair | ~22 × ~22 × unknown | Temporary |
 
@@ -43,7 +43,7 @@ F06–F08 have individual [workstation models](#workstation-equipment). F09–F1
 
 - **FlexiSpot E7.** The bamboo tabletop, white posts, and floor feet are separate meshes. The tabletop renders at the approximate photographed elevation of 25¾ in. The retained 0.7 in thickness yields a 25.05 in rendered underside. The 3¾ in foot width is provisional and the tape may include a gap. Both feet use that width. Foot length and height, leg profile and inset, and the frame depth offset are configurable provisional geometry. A temporary tabletop height adjusts the posts. At very low temporary heights the feet also shorten to fit the space beneath the tabletop. The crossbar and controls are omitted.
 - **IKEA MALM.** The wood-finish cabinet retains the approximate 18.9 × 15.75 × 21.6 in envelope, with two drawer fronts facing local +Z. Front thickness, edge reveals, and the gap between drawers are configurable provisional geometry. No drawer interiors or hardware are modeled.
-- **Secondary desk.** The 42 × 27 in footprint uses the bamboo tone of the tabletop. An optional temporary height adds a tabletop plane. The tabletop elevation and thickness, legs, and feet await measurements.
+- **Secondary desk.** The 42 × 27 in footprint uses the bamboo tone of the tabletop. The tabletop plane starts at an assumed seated elevation of 29.5 in. The tabletop elevation and thickness, legs, and feet await measurements.
 
 Provisional geometry lives in [furniture-presentation.js](../src/furniture-presentation.js). The modeled tabletop underside sits about 3.45 in above the modeled cabinet top where the two envelopes overlap. The user observed about 3 in at the photographed edge. Minimum clearance beneath the E7 frame or crossbar is unknown. See the [measurement log](measurement-log.md#phase-32-photo-derived-readings-2026-12-11) for tape uncertainty and provenance.
 
@@ -63,10 +63,43 @@ Expand the three equipment entries in Layout inventory for independently scaled 
 | Inventory | Configuration and evidence | Limits |
 |---|---|---|
 | F06 | White [PowerSpec G541](https://powerspec.com/product/714627), vertical X5 Mesh RGB case. [Micro Center SKU 076893](https://www.microcenter.com/product/714627/g541-gaming-pc) lists 8.50 × 19.53 × 18.98 in under Physical Specifications. | Manufacturer envelope excludes packaging. Window, grille and fan details are illustrative. |
-| F07 | [KTC M27P6](https://us.ktcplay.com/products/27-inch-4k-hdr1400-miniled-gaming-monitor), landscape, stock base assumed. With base 617 × 548 × 211 mm. Without base 617 × 364 × 72 mm. | Installed adjustment and separate base footprint unknown. The illustrative stem and base show the assembled envelope only. |
+| F07 | [KTC M27P6](https://us.ktcplay.com/products/27-inch-4k-hdr1400-miniled-gaming-monitor), landscape, stock base assumed. With base 617 × 548 × 211 mm. Without base 617 × 364 × 72 mm. | Installed adjustment and separate base footprint unknown. The support estimate below uses the assembled envelope and product image. |
 | F08 | Dell G7 family confirmed. [G7 15 7588 setup and specifications](https://www.dell.com/support/manuals/en-us/g-series-15-7588-laptop/g7-7588-setupandspecs/dimensions-and-weight?guid=guid-51dfadd3-f84e-4e20-9506-a918bccbcb30&lang=en-us) gives 389 × 24.95 × 274.70 mm closed. | Variant is a provisional proxy. Lid split, rear hinge, keyboard and 110° opening from closed are illustrative. The open lid projects beyond the chassis. |
-| F08 | Acer, user-supplied provisional 21 in diagonal. Assumed 16:9 active area. | Screen plane only. Model, bezel, assembled size, support height and stand footprint unknown. |
+| F08 | Acer, user-supplied provisional 21 in diagonal. Assumed 16:9 active area. | Model unknown. The bezel, support and assembled dimensions below are provisional. |
 
 The inventory records retain their existing IDs. Individual dimensions live separately from the generic furniture fields because an entry can group multiple devices. [Equipment placements](../data/equipment-placements.json) are keyed by layout and device. A supported placement uses a value of `{x, z, yaw}` in inches from tabletop center and degrees about local +Y. Local +Z faces forward. The layout's parentId selects the desk. Its rendered elevation supplies local Y. Temporary desk edits rebuild these transforms without changing saved data.
 
-Both layouts lack offsets and yaw for every device. I01 has a provisional photo height. I03 needs a tabletop elevation even after positions are supplied. The Acer also needs a supported screen elevation or assembled model before room placement. Obtain these details when evaluating placement. Check actual base footprints and laptop variant only if clearance depends on them.
+## Phase 3.4 placement
+
+Both layouts use independent desk-local poses. Y is the rendered tabletop height above the desk origin. Confidence describes fit under the assumptions in the proposed plan and fidelity to the actual setup in the current plan. No pose is confirmed. The recorded E7 readings and the inventory relationships were available, but no room photographs were accessible.
+
+### Current
+
+| Device | Parent | X | Y | Z | Yaw (°) | Confidence |
+|---|---|---:|---:|---:|---:|---|
+| G541 | I01 | 21 | 25.75 | −2 | 0 | Low |
+| KTC | I01 | 0 | 25.75 | −7 | 0 | Low |
+| Dell | I03 | 8 | 29.5 | −5 | 180 | Low |
+| Acer | I03 | −11.5 | 29.5 | 4 | 146.98 | Low |
+
+### Proposed
+
+| Device | Parent | X | Y | Z | Yaw (°) | Confidence |
+|---|---|---:|---:|---:|---:|---|
+| G541 | I01 | 21 | 25.75 | −1.5 | 0 | Medium |
+| KTC | I01 | 0 | 25.75 | −7.5 | 0 | Medium |
+| Dell | I03 | −7.5 | 29.5 | 5.5 | 0 | Medium |
+| Acer | I03 | 11.5 | 29.5 | −4 | −32.35 | Low |
+
+### Support and sight lines
+
+- I01 retains its photographed elevation. The primary seat at local (0, 26) centers the KTC. The front of the display is about 29 in from the eye in plan. Rear base gaps of 2.85 and 2.35 in leave about 17 in of clear depth in front. The [KTC product image](https://us.ktcplay.com/cdn/shop/files/M27P6_9ab76b34-f68f-48c0-b2da-ed6e4f24524d.jpg?v=1782973726&width=2048) suggests a plate about 39% of panel width. Use 9.5 × 8.307087 in, conservatively taking the entire assembled depth.
+- Assume a right-hand tower toward A, away from B, with the front parallel to the desk edge. Its center is 27 − 4.25 − 1.75 = 21. The rear gap increases from 2.51 to 3.01 in, keeping the grille accessible, 4.60 in of lateral separation from the panel and an open top. Actual connectors and thermal requirements remain unknown.
+- I03 uses the midpoint of the brief's 29–30 in seated range. At B, local +Z faces the glass, so the seat is (8, −26). At D the seat is (−7.5, 26). The Dell stays square to each seat, left of the Acer from the user's perspective. The keyboard chassis sits 3.09 or 2.59 in inside the working edge. Its open lid extends about 3.70 in beyond the rear hinge (10.815 × |cos 110°|), with over 9 in left to the back edge.
+- The Acer active area is 21 × (16, 9) / √337. Assume 0.4 in of bezel per edge, a 1.6 in deep housing, a 4 in gap below it and an 8 × 7 in base (about 42% of panel width and 84% of KTC depth). This gives 19.103 × 15.095 × 7 in assembled W × H × D. Both monitors use illustrative stems 7% of width, 55% of height and 16% of depth, with plate thickness 2% of height. The Acer center is about 35–36 in from the seat in plan. Moving it out to 11.5 in keeps its inner edge clear of the lid. Stand shape and installed screen heights are particularly uncertain.
+
+### Fit checks and limits
+
+For each base w × d at yaw θ, use c = |cos θ| and s = |sin θ|. The projected spans are wc + ds and ws + dc. Half the spare tabletop span on each axis must cover the absolute offset plus a 1 in planning margin. Screen faces use degrees(atan2(seatX − x, seatZ − z)), rounded to hundredths. The viewer permits smaller margins for temporary edits while retaining full base support. It checks bottom contact, world bounds and oriented boxes for individual solid parts including the inclined lid, stems and bases. Room profiles extend outward. Unknown outlets, light, curtains, cords and chair motion cannot be certified.
+
+The current B desk occupies X 89–131 within the nominal 54–162 opening, leaving segments of 35 and 31 in. A 22 in chair centered at world (118, 27.5) leaves only 16.5 in toward A. This is a potential bottleneck. In the proposal the corresponding center is (176.5, 26). A 26 in primary chair centered at (40, 40) and that secondary chair leave 112.5 in between envelopes along X. Both are hypothetical chair positions. No device requires extra floor space. Power at D and actual passage widths remain unresolved. No furniture or architecture moved.

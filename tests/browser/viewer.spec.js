@@ -214,7 +214,7 @@ test('temporary edits validate, survive layout switches and reset independently'
   const errors = await openViewer(page);
   const inventory = page.locator('#inventory');
   await expect(inventory.locator('details')).toHaveCount(14);
-  await expect(inventory.getByText(/unplaced$/)).toHaveCount(11);
+  await expect(inventory.getByText(/unplaced$/)).toHaveCount(8);
   const desk = inventory.locator('details').filter({ hasText: 'Main gaming desk' });
   const openDesk = () => desk.locator('summary').click();
   await openDesk();
@@ -253,12 +253,12 @@ test('temporary edits validate, survive layout switches and reset independently'
   expect(errors).toEqual([]);
 });
 
-test('unplaced equipment previews stay in the inventory', async ({page}) => {
+test('estimated equipment previews stay in the inventory', async ({page}) => {
   const errors = await openViewer(page);
   const entries = page.locator('#inventory details').filter({has: page.locator('img')});
   await expect(entries).toHaveCount(3);
   for (const entry of await entries.all()) {
-    await expect(entry.locator('summary')).toContainText('unplaced');
+    await expect(entry.locator('summary')).toContainText('estimated');
     await entry.locator('summary').click();
     for (const image of await entry.locator('img').all()) {
       await expect.poll(() => image.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
@@ -268,5 +268,46 @@ test('unplaced equipment previews stay in the inventory', async ({page}) => {
       }
     }
   }
+  expect(errors).toEqual([]);
+});
+
+test('mobile device edits validate and reset per layout', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  const errors = await openViewer(page);
+  const form = page.getByRole('form',{name:/PowerSpec/});
+  const open = () => page.locator('details').filter({has:page.locator('img[alt^="PowerSpec"]')}).locator('summary').click();
+  const x = form.getByLabel('X',{exact:true});
+  await open();
+  await x.fill('0');
+  await form.getByRole('button').click();
+  await expect(form.getByRole('status')).toContainText('collision');
+  await x.fill('20');
+  await form.getByLabel(/Yaw/).fill('3');
+  await form.getByRole('button').click();
+  await expect(form).toContainText('Temporary placement');
+  await layout(page).selectOption('dual-workstation');
+  await open();
+  await expect(x).toHaveValue('21');
+  await layout(page).selectOption('current');
+  await open();
+  await expect(x).toHaveValue('20');
+  await expect(form.getByLabel(/Yaw/)).toHaveValue('3');
+  await page.locator('#restore').click();
+  await open();
+  await expect(x).toHaveValue('21');
+  expect(errors).toEqual([]);
+});
+
+test('secondary desk height carries the workstation and enforces ceiling clearance', async ({page}) => {
+  const errors = await openViewer(page);
+  const desk = page.locator('#inventory details').filter({hasText:'Secondary desk'});
+  await desk.locator('summary').click();
+  const input = desk.getByLabel('Provisional height');
+  await input.fill('85');
+  await desk.getByRole('button').click();
+  await expect(desk.getByRole('status')).toContainText('outside room');
+  await input.fill('32');
+  await desk.getByRole('button').click();
+  await expect(desk).toContainText('42 × 27 × 32 in.');
   expect(errors).toEqual([]);
 });

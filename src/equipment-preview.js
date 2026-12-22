@@ -34,7 +34,7 @@ function preview(spec) {
   return url;
 }
 
-export function equipmentDetails(entry, specs) {
+export function equipmentDetails(entry, specs, poses, attached, apply) {
   for (const spec of specs) {
     const {width, depth, height} = spec.dimensions;
     const label = document.createElement('p');
@@ -42,11 +42,42 @@ export function equipmentDetails(entry, specs) {
       : spec.diagonal + ' in diagonal · assumed ' + spec.aspect.join(':');
     label.textContent = spec.name + ' — ' + size;
     if (spec.id === 'laptop') label.textContent += ' closed. Provisional opening ' + spec.openingDegrees + '°.';
-    if (spec.standFootprint) label.textContent += ' Stand footprint unknown.';
+    if (spec.standFootprint) {
+      const {width,depth} = spec.standFootprint.value;
+      label.textContent += ' Stand ('+spec.standFootprint.status+') '+width+' × '+depth+' in.';
+    }
     const image = document.createElement('img');
     image.alt = spec.name + ' illustrative preview';
     image.style.width = '100%';
     entry.append(label, image);
+    if (attached.includes(spec)) {
+      const {value,status} = poses[spec.id];
+      const form = document.createElement('form');
+      form.setAttribute('aria-label',spec.name);
+      const note = document.createElement('p');
+      note.textContent = (status === 'measured' ? 'Confirmed' : status === 'temporary' ? 'Temporary' : 'Estimated') +
+        ' placement · inches from desk center';
+      form.append(note);
+      for (const [key,title] of [['x','X'],['z','Z'],['yaw','Yaw (°)']]) {
+        const field = document.createElement('label');
+        field.textContent = title;
+        const input = document.createElement('input');
+        Object.assign(input,{type:'number',name:key,step:'any',required:true,value:value[key]});
+        field.append(input);
+        form.append(field);
+      }
+      const button = document.createElement('button');
+      button.textContent = 'Apply temporary edit';
+      const message = document.createElement('p');
+      message.setAttribute('role','status');
+      form.append(button,message);
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        const draft = Object.fromEntries(Array.from(new FormData(form), ([k,v]) => [k,Number(v)]));
+        apply(spec.id,draft,message);
+      });
+      entry.append(form);
+    }
     entry.addEventListener('toggle', () => {
       if (entry.open && !image.src) image.src = preview(spec);
     });
