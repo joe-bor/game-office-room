@@ -61,6 +61,12 @@ export function bindInteraction(viewport, rig, ui) {
     Object.assign(gesture, {node, grab, grabY, rotate, center, pose:node.pose, previous:start, turn:0});
   }, true);
 
+  // The canvas is entirely pointer-driven. Suppress the browser's parallel
+  // touch gesture so a fling cannot swallow a subsequent tap on a toolbar.
+  canvas.addEventListener('touchstart', event => {
+    if (gesture?.node && event.cancelable) event.preventDefault();
+  }, {passive:false});
+
   viewport.addEventListener('pointerdown', () => {
     if (gesture?.node) {
       rig.pause(true);

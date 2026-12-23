@@ -22,7 +22,7 @@ button,select,input[type=number] {
   min-height:40px; border:1px solid #bbcfc6; border-radius:8px; padding:6px 10px;
   background:white; font-size:14px; font-weight:500;
 }
-button { cursor:pointer; }
+button { cursor:pointer; touch-action:manipulation; }
 button:hover:not(:disabled), summary:hover { background:#e8f6ef; color:var(--ink); }
 button:disabled { opacity:.45; cursor:default; }
 .primary,[aria-pressed=true] { background:var(--green); border-color:var(--green); color:white; }

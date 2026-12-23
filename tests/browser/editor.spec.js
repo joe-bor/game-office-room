@@ -168,10 +168,21 @@ test('touch drag, rotation, cancellation and pinch starting on furniture', async
   await expect(page.locator('#selected')).toHaveText('Main gaming desk');
   await page.selectOption('#grid','6');
   await send('touchStart',at(22,48));
-  await send('touchMove',at(64,44));
+  // Exercise a continuous gesture and wait for both commit and presentation
+  // before starting a separate tap. A single synthetic jump can act as a fling.
+  for (let i = 1; i <= 6; i++) {
+    await send('touchMove',at(22+7*i,48-4*i/6));
+  }
   await send('touchEnd');
   await expect(field(page,'x')).toHaveValue('54');
-  await page.locator('#cw').tap();
+  await expect(field(page,'z')).toHaveValue('36');
+  await expect(page.locator('#undo')).toBeEnabled();
+  await expect.poll(async () => {
+    const handle = await page.locator('#handle circle').boundingBox();
+    return handle.x + handle.width/2;
+  }).toBeCloseTo(at(54,36)[0],0);
+  const clockwise = page.locator('#cw');
+  await clockwise.tap();
   await expect(field(page,'yaw')).toHaveValue('75');
   await capture(page,'mobile-edit');
   await send('touchStart',at(61,44));
