@@ -34,7 +34,7 @@ function preview(spec) {
   return url;
 }
 
-export function equipmentDetails(entry, specs, poses, attached, apply) {
+export function equipmentDetails(entry, specs, poses, attached, apply, select) {
   for (const spec of specs) {
     const {width, depth, height} = spec.dimensions;
     const label = document.createElement('p');
@@ -49,6 +49,14 @@ export function equipmentDetails(entry, specs, poses, attached, apply) {
     const image = document.createElement('img');
     image.alt = spec.name + ' illustrative preview';
     image.style.width = '100%';
+    if (attached.includes(spec)) {
+      const choose = document.createElement('button');
+      choose.dataset.device = spec.id;
+      choose.textContent = 'Select ' + spec.name.split(' · ')[0];
+      choose.addEventListener('click', () => select(spec.id));
+      image.addEventListener('click', () => select(spec.id));
+      entry.append(choose);
+    }
     entry.append(label, image);
     if (attached.includes(spec)) {
       const {value,status} = poses[spec.id];
