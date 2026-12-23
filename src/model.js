@@ -1,3 +1,4 @@
+import {spans} from './snapping.js';
 // Canonical values remain inches; one scene unit equals one inch.
 export const value = measurement => measurement?.value ?? null;
 export function dimensions(room) {
@@ -19,8 +20,11 @@ export function describe(instance, definition, override = {}) {
 }
 export function footprintFits(item, room) {
   if (!item.placed) return false;
-  const [L,W,H]=dimensions(room), [x,y,z]=item.position, a=item.yaw*Math.PI/180;
-  const hx=(item.width*Math.abs(Math.cos(a))+item.depth*Math.abs(Math.sin(a)))/2;
-  const hz=(item.width*Math.abs(Math.sin(a))+item.depth*Math.abs(Math.cos(a)))/2;
-  return x-hx>=-1e-8 && x+hx<=L+1e-8 && z-hz>=-1e-8 && z+hz<=W+1e-8 && y>=0 && y+(item.height??0)<=H;
+  return fitsRoom(item, item.position, item.yaw, dimensions(room));
+}
+
+export function fitsRoom(size, [x,y,z], yaw, [length,width,height]) {
+  const span = spans(size, yaw);
+  return x-span.x/2 >= -1e-8 && x+span.x/2 <= length+1e-8 &&
+    z-span.z/2 >= -1e-8 && z+span.z/2 <= width+1e-8 && y >= 0 && y+(size.height ?? 0) <= height;
 }
