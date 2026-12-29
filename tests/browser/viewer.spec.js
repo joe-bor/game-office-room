@@ -155,6 +155,7 @@ test('mobile portrait and landscape support touch and fit the viewport', async (
   const errors = await openViewer(page);
   async function checkViewport() {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(page.viewportSize().width);
+    expect((await view(page).boundingBox()).width).toBeGreaterThan(100);
     const box = await canvas(page).boundingBox();
     expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize().height);
     await expect.poll(() => canvas(page).evaluate(el => el.width)).toBe(Math.floor(box.width * 2));
@@ -209,7 +210,7 @@ test('mobile portrait and landscape support touch and fit the viewport', async (
   await page.close();
 });
 
-test('temporary edits validate, survive layout switches and reset independently', async ({ page }) => {
+test('custom edits validate, survive layout switches and reset independently', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openViewer(page);
   const inventory = page.locator('#inventory');
@@ -222,7 +223,7 @@ test('temporary edits validate, survive layout switches and reset independently'
   await expect(photoHeight).toBeVisible();
   const x = desk.getByLabel('X', { exact: true });
   const height = desk.getByLabel('Provisional height');
-  const apply = () => desk.getByRole('button', { name: 'Apply temporary edit' }).click();
+  const apply = () => desk.getByRole('button', { name: 'Apply edit' }).click();
   await x.fill('-20');
   await apply();
   await expect(desk.getByRole('status')).toHaveText('Invalid dimensions or outside room bounds.');
@@ -231,13 +232,14 @@ test('temporary edits validate, survive layout switches and reset independently'
   await apply();
   await expect(x).toHaveValue('18');
   await expect(desk.getByText('54 × 28 × 30 in.', { exact: false })).toBeVisible();
+  const copy = await layout(page).inputValue();
   await layout(page).selectOption('dual-workstation');
   await openDesk();
   await expect(x).toHaveValue('14');
   await expect(height).toHaveValue('');
   await expect(photoHeight).toBeVisible();
-  await page.getByRole('button', { name: 'Restore layout defaults' }).click();
-  await layout(page).selectOption('current');
+  await expect(page.getByRole('button', { name: 'Restore layout defaults' })).toBeDisabled();
+  await layout(page).selectOption(copy);
   await openDesk();
   await expect(x).toHaveValue('18');
   await expect(height).toHaveValue('30');
@@ -284,11 +286,12 @@ test('mobile device edits validate and reset per layout', async ({page}) => {
   await x.fill('20');
   await form.getByLabel(/Yaw/).fill('3');
   await form.getByRole('button').click();
-  await expect(form).toContainText('Temporary placement');
+  await expect(form).toContainText('Custom placement');
+  const copy = await layout(page).inputValue();
   await layout(page).selectOption('dual-workstation');
   await open();
   await expect(x).toHaveValue('21');
-  await layout(page).selectOption('current');
+  await layout(page).selectOption(copy);
   await open();
   await expect(x).toHaveValue('20');
   await expect(form.getByLabel(/Yaw/)).toHaveValue('3');

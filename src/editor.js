@@ -1,4 +1,6 @@
-import {createLayout, layoutHistory} from './layout.js';
+import {createLayout, checkLayout} from './layout.js';
+import {layoutLibrary} from './configurations.js';
+import {layoutManager} from './layout-manager.js';
 import {bindInteraction} from './interaction.js';
 import {drawOverlay} from './overlay.js';
 import {inventory} from './inventory.js';
@@ -8,8 +10,12 @@ const $ = id => document.getElementById(id);
 const rounded = n => String(Number(n.toFixed(3)));
 
 export function editor({rig, scene, invalidate, layouts, definitions, equipment, placements, room}) {
-  const histories = new Map(Object.values(layouts).map(layout =>
-    [layout.id, layoutHistory(layout, placements[layout.id])]));
+  const modelArgs = (baseId, history) =>
+    [layouts[baseId], definitions, equipment, placements[baseId], room, history];
+  const library = layoutLibrary({
+    layouts, definitions, placements,
+    checkPlacement:(id, history) => checkLayout(...modelArgs(id, history))
+  });
   let layout, selected, gizmo, rotating, guides = {}, editing = false;
   const viewport = $('viewport');
   const poseForm = $('pose');
@@ -66,16 +72,20 @@ export function editor({rig, scene, invalidate, layouts, definitions, equipment,
 
   function apply(id, pose, status) {
     selected = id;
+    const before = layout.history.current;
     const error = layout.apply(id, pose);
+    recordEdit(before);
     if (!error) inventory($('inventory'), ui, equipment, true);
     else if (status) status.textContent = error;
-    $('edit-status').textContent = error ?? 'Temporary edit applied.';
+    $('edit-status').textContent = error ?? 'Edit applied.';
     refresh(error);
   }
 
   function action(command) {
     interaction.cancel();
+    const before = layout.history.current;
     layout.action(command);
+    recordEdit(before);
     inventory($('inventory'), ui, equipment, command !== 'restore');
     if (command === 'restore') selected = undefined;
     $('edit-status').textContent = {restore:'Layout defaults restored.', undo:'Edit undone.', redo:'Edit redone.'}[command];
@@ -88,8 +98,7 @@ export function editor({rig, scene, invalidate, layouts, definitions, equipment,
       scene.remove(layout.group);
       clear(layout.group);
     }
-    const id = $('layout').value;
-    layout = createLayout(layouts[id], definitions, equipment, placements[id], room, histories.get(id));
+    layout = createLayout(...modelArgs(library.active.baseId, library.active.history));
     scene.add(layout.group);
     inventory($('inventory'), ui, equipment, false);
     select();
@@ -133,7 +142,6 @@ export function editor({rig, scene, invalidate, layouts, definitions, equipment,
   $('reset-item').onclick = () => apply(selected, layout.history.defaults[selected]);
   $('deselect').onclick = () => select();
   for (const command of ['undo','redo','restore']) $(command).onclick = () => action(command);
-  $('layout').onchange = switchLayout;
   $('view').onchange = () => {
     mode(editing);
     rig.reset($('view').value);
@@ -141,6 +149,7 @@ export function editor({rig, scene, invalidate, layouts, definitions, equipment,
   };
   $('reset').onclick = () => { interaction.cancel(); rig.reset(); };
   window.addEventListener('keydown', event => {
+    if ($('manager').open) return;
     if (event.key === 'Escape') {
       if (interaction.active) interaction.cancel();
       else select();
@@ -153,7 +162,7 @@ export function editor({rig, scene, invalidate, layouts, definitions, equipment,
       action(event.shiftKey || key === 'y' ? 'redo' : 'undo');
     }
   });
-  switchLayout();
+  const recordEdit = layoutManager(library, switchLayout, interaction.cancel);
   mode(false);
   return () => {
     gizmo = drawOverlay(viewport, rig.camera, layout.nodes.get(selected), guides, editing, rotating);

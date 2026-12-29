@@ -17,7 +17,7 @@ function furnitureForm(node, definition, apply) {
     form.append(label);
   }
   const save = document.createElement('button');
-  save.textContent = 'Apply temporary edit';
+  save.textContent = 'Apply edit';
   const status = document.createElement('p');
   status.setAttribute('role','status');
   form.append(save, status);
@@ -36,7 +36,7 @@ export function inventory(container, ui, equipment, keepOpen) {
   const open = new Set(keepOpen ? Array.from(container.querySelectorAll('details[open]'), e => e.dataset.row) : []);
   const poses = {...placements};
   for (const {id} of equipment) {
-    if (history.current[id] !== history.defaults[id]) poses[id] = {status:'temporary',value:history.current[id]};
+    if (history.current[id] !== history.defaults[id]) poses[id] = {status:'custom',value:history.current[id]};
   }
   container.replaceChildren();
   for (const {instance, item, definition} of rows) {
@@ -52,15 +52,15 @@ export function inventory(container, ui, equipment, keepOpen) {
       if (!entry.open && ids.length) ui.select(ids[0]);
     });
     const labels = attached.map(({id}) => poses[id].status === 'measured' ? 'confirmed' :
-      poses[id].status === 'temporary' ? 'temporary' : 'estimated');
+      poses[id].status === 'custom' ? 'custom' : 'estimated');
     const kind = !item.placed ? 'unplaced' : item.provisional ? 'provisional' : 'measured';
     summary.textContent = item.name+' — '+(attached.length ? [...new Set(labels)].join(' / ') : kind);
     detail.textContent = [item.width,item.depth,item.height].map(n=>n??'unknown').join(' × ')+' in. '+(item.note??'');
     if (item.photoHeight != null) {
-      detail.textContent += item.heightOverride ? ' Temporary tabletop height.' : ' Provisional tabletop height from photo.';
+      detail.textContent += item.heightOverride ? ' Custom tabletop height.' : ' Provisional tabletop height from photo.';
       detail.textContent += ' Frame dimensions and placement are provisional.';
     } else if (definition.dimensions.height.status === 'assumed') {
-      detail.textContent += item.heightOverride ? ' Temporary tabletop height.' : ' Assumed tabletop height.';
+      detail.textContent += item.heightOverride ? ' Custom tabletop height.' : ' Assumed tabletop height.';
     }
     if (specs.length) detail.textContent = instance.note + ' Illustrative previews, independently scaled.';
     entry.append(summary, detail);

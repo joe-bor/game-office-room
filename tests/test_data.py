@@ -10,6 +10,27 @@ class Foundation(unittest.TestCase):
     def test_schemas(self):
         for name,doc in [('equipment',load('data/equipment.json')),('equipment-placements',load('data/equipment-placements.json')),('room',self.room),('furniture',self.items),*[( 'layout',l) for l in self.layouts]]:
             schema=load('schemas/'+name+'.schema.json'); Draft202012Validator.check_schema(schema); Draft202012Validator(schema).validate(doc)
+    def test_configuration_schema(self):
+        schema = load('schemas/configuration.schema.json')
+        Draft202012Validator.check_schema(schema)
+        validator = Draft202012Validator(schema)
+        placements = load('data/equipment-placements.json')
+        equipment = {spec['id'] for spec in load('data/equipment.json')['items']}
+        for layout in self.layouts:
+            devices = placements[layout['id']]
+            self.assertEqual(set(devices), equipment)
+            poses = {key: val(pose) for key, pose in devices.items()}
+            for item in layout['instances']:
+                position = val(item['position'])
+                if position:
+                    poses[item['id']] = dict(x=position[0], z=position[2], yaw=val(item['rotationY']))
+            config = dict(schemaVersion='1.0.0', name='Example', units='in', baseId=layout['id'], poses=poses)
+            validator.validate(config)
+            poses['I01']['height'] = val(self.items['items'][0]['photographedConfiguration']['tabletopTop'])
+            validator.validate(config)
+            poses['tower']['height'] = poses['I01']['height']
+            self.assertFalse(validator.is_valid(config))
+
     def test_architecture(self):
         L,W,H=[val(self.room['dimensions'][k]) for k in ['length','width','height']]; walls={w['id']:w for w in self.room['walls']}; self.assertEqual(len(self.room['walls']),4); self.assertEqual(set(walls),set('ABCD'))
         for k,w in walls.items(): self.assertEqual(val(w['length']),L if k in 'AB' else W); self.assertEqual(val(w['height']),H)

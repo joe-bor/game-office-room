@@ -26,12 +26,10 @@
   <main>
     <section class="viewer">
       <div class="toolbar">
-        <label>Layout
-          <select id="layout">
-            <option value="current">Current</option>
-            <option value="dual-workstation">Dual workstation (proposed)</option>
-          </select>
-        </label>
+        <div class="layout-picker">
+          <label>Layout <select id="layout"></select></label>
+          <button id="manage" aria-haspopup="dialog">Manage</button>
+        </div>
         <label>View
           <select id="view">
             <option value="perspective">Perspective</option>
@@ -39,8 +37,10 @@
           </select>
         </label>
         <button id="reset">Reset camera</button>
-        <label class="wall-toggle"><input id="walls" type="checkbox" checked> Walls</label>
-        <label class="wall-toggle"><input id="ceiling" type="checkbox"> Ceiling</label>
+        <div class="visibility">
+          <label class="wall-toggle"><input id="walls" type="checkbox" checked> Walls</label>
+          <label class="wall-toggle"><input id="ceiling" type="checkbox"> Ceiling</label>
+        </div>
       </div>
       <div id="viewport" role="region" aria-label="Interactive room model" aria-describedby="help">
         <svg width="100%" height="100%" aria-hidden="true">
@@ -86,6 +86,7 @@
         </select></label>
         <label><input id="align" type="checkbox"> Align edges &amp; centers</label>
       </div>
+      <p id="save-status" role="status"></p>
       <p id="help"></p>
       <p class="wall-key">A exterior window · B sliding glass · C gaming end · D plant end</p>
       <p class="wall-key">Pane divisions, frame and track profiles, sill, tile joints and finishes are provisional. <a href="https://github.com/joe-bor/game-office-room/blob/main/docs/room-specification.md">Room specification</a></p>
@@ -97,9 +98,42 @@
       <div id="inventory"></div>
       <button id="restore">Restore layout defaults</button>
       <p id="edit-status" role="status"></p>
-      <p>Each layout keeps its own edits until reload.</p>
     </aside>
   </main>
+  <dialog id="manager" aria-labelledby="manager-title">
+    <div class="dialog-header">
+      <h2 id="manager-title">Manage layouts</h2>
+      <button id="close-manager" aria-label="Close">×</button>
+    </div>
+    <div id="management">
+      <div class="current-layout">
+        <strong id="layout-name"></strong>
+        <p id="layout-description"></p>
+      </div>
+      <div class="layout-actions">
+        <button id="new-layout" class="primary">New layout</button>
+        <button id="duplicate">Duplicate</button>
+        <button id="rename">Rename</button>
+        <button id="delete" class="danger">Delete</button>
+      </div>
+      <div class="layout-actions transfer">
+        <button id="import">Import JSON</button>
+        <input type="file" id="layout-file" accept=".json,application/json" hidden>
+        <button id="export">Export JSON</button>
+      </div>
+      <p id="storage-note"></p>
+    </div>
+    <form id="layout-form" hidden>
+      <label id="base-field">Start from <select id="base"></select></label>
+      <label id="name-field">Layout name <input id="name" type="text" maxlength="60" required></label>
+      <p id="delete-warning" hidden></p>
+      <div class="layout-actions">
+        <button type="button" id="cancel-layout">Cancel</button>
+        <button id="confirm-layout" class="primary"></button>
+      </div>
+    </form>
+    <p role="alert" id="layout-error"></p>
+  </dialog>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>
