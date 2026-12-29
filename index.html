@@ -8,8 +8,20 @@
 </head>
 <body>
   <header>
-    <h1>Game / Office Room</h1>
-    <p id="dimensions"></p>
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M16 2 30 9V23L16 30 2 23V9Z M2 9 16 16 30 9 M16 16V30 M9 6 23 13V20L30 17"/>
+      </svg>
+      <div><h1>Game / Office Room</h1><p id="dimensions"></p></div>
+    </div>
+    <div class="modes" role="group" aria-label="Interaction mode">
+      <button id="browse" aria-pressed="true">View</button>
+      <button id="edit" aria-pressed="false">Edit</button>
+    </div>
+    <div class="history">
+      <button id="undo" title="Undo (Ctrl/⌘ Z)" aria-label="Undo">↶</button>
+      <button id="redo" title="Redo (Ctrl/⌘ Shift Z)" aria-label="Redo">↷</button>
+    </div>
   </header>
   <main>
     <section class="viewer">
@@ -30,20 +42,62 @@
         <label class="wall-toggle"><input id="walls" type="checkbox" checked> Walls</label>
         <label class="wall-toggle"><input id="ceiling" type="checkbox"> Ceiling</label>
       </div>
-      <div id="viewport" role="region" aria-label="Interactive room model" aria-describedby="help"></div>
-      <p id="orientation" hidden>A above · B below · C left · D right</p>
-      <p id="help">Drag to orbit. Pinch or scroll to zoom. Two-finger drag or right-drag to pan.</p>
+      <div id="viewport" role="region" aria-label="Interactive room model" aria-describedby="help">
+        <svg width="100%" height="100%" aria-hidden="true">
+          <polygon id="outline"/>
+          <path id="guides"/>
+          <g id="gizmo">
+            <path/>
+            <g id="handle">
+              <circle r="17"/>
+              <path d="M 6 -3 A 7 7 0 1 0 6 4 M 6 -8 V -2 H 0"/>
+            </g>
+          </g>
+        </svg>
+        <div id="badge" hidden>
+          <strong id="selected"></strong>
+          <span id="placement" role="status"></span>
+        </div>
+        <span id="orientation" hidden>A above · B below · C left · D right</span>
+      </div>
+      <div id="inspector" hidden>
+        <form id="pose">
+          <span id="frame"></span>
+          <label>X <input type="number" step="any" required name="x"></label>
+          <label>Z <input type="number" step="any" required name="z"></label>
+          <label>Yaw ° <input type="number" step="any" required name="yaw"></label>
+          <button class="primary">Apply</button>
+        </form>
+        <div class="actions">
+          <button id="ccw" aria-label="Rotate counterclockwise" title="Rotate counterclockwise">↺</button>
+          <button id="cw" aria-label="Rotate clockwise" title="Rotate clockwise">↻</button>
+          <button id="reset-item">Reset item</button>
+          <button id="deselect" aria-label="Deselect" title="Deselect (Esc)">×</button>
+        </div>
+      </div>
+      <div id="snaps" hidden>
+        <label>Grid <select id="grid">
+          <option value="0">Free</option><option value="1">1 in</option>
+          <option value="3">3 in</option><option value="6">6 in</option><option value="12">12 in</option>
+        </select></label>
+        <label>Angle <select id="angle">
+          <option value="0">Free</option><option value="15">15°</option>
+          <option value="45">45°</option><option value="90">90°</option>
+        </select></label>
+        <label><input id="align" type="checkbox"> Align edges &amp; centers</label>
+      </div>
+      <p id="help"></p>
       <p class="wall-key">A exterior window · B sliding glass · C gaming end · D plant end</p>
-      <p class="wall-key">Pane divisions on A, frame and track profiles, sill, tile joints, and finish details are provisional. <a href="https://github.com/joe-bor/game-office-room/blob/main/docs/room-specification.md">Room specification</a></p>
+      <p class="wall-key">Pane divisions, frame and track profiles, sill, tile joints and finishes are provisional. <a href="https://github.com/joe-bor/game-office-room/blob/main/docs/room-specification.md">Room specification</a></p>
       <p id="error" role="alert"></p>
     </section>
     <aside>
       <h2>Layout inventory</h2>
-      <p>Amber outlines indicate provisional data. Equipment edits use desk-local coordinates.</p>
+      <p>Choose an item for dimensions and precise edits. Amber edges mark provisional data.</p>
       <div id="inventory"></div>
       <button id="restore">Restore layout defaults</button>
       <p id="edit-status" role="status"></p>
-      <p>Temporary edits apply to the selected layout until reload.</p>
+      <p>Each layout keeps its own edits until reload.</p>
     </aside>
   </main>
   <script type="module" src="/src/main.js"></script>

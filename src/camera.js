@@ -65,6 +65,11 @@ export function cameraRig(element, renderer, [length, width, height], invalidate
     }
     camera.updateProjectionMatrix();
 
+    connect(target);
+    userMoved = false;
+  }
+
+  function connect(target) {
     controls = new OrbitControls(camera, renderer.domElement);
     controls.target.copy(target);
     controls.enableRotate = mode !== 'top';
@@ -78,7 +83,6 @@ export function cameraRig(element, renderer, [length, width, height], invalidate
       controls.touches.ONE = THREE.TOUCH.PAN;
     }
     controls.update();
-    userMoved = false;
     controls.addEventListener('start', () => { userMoved = true; });
     controls.addEventListener('change', invalidate);
     invalidate();
@@ -90,6 +94,12 @@ export function cameraRig(element, renderer, [length, width, height], invalidate
     resize,
     reset,
     get camera() { return camera; },
-    update() { controls.update(); },
+    pause(paused) { controls.enabled = !paused; },
+    release() {
+      // A lost pointer can leave OrbitControls waiting for an up event.
+      controls.dispose();
+      connect(controls.target);
+    },
+    update() { if (controls.enabled) controls.update(); },
   };
 }
