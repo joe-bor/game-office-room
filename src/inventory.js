@@ -1,4 +1,4 @@
-import {equipmentDetails} from './equipment-preview.js';
+import {equipmentDetails, equipmentSize} from './equipment-preview.js';
 
 function furnitureForm(node, definition, apply) {
   const form = document.createElement('form');
@@ -69,4 +69,43 @@ export function inventory(container, ui, equipment, keepOpen) {
     entry.open = open.has(instance.id);
     container.append(entry);
   }
+}
+
+// Workstation controls share the editor inspector and submission path. Keep
+// room-relative furniture fields and unrelated inventory out of this panel.
+export function stationPanel(ui, equipment) {
+  const $ = id => document.getElementById(id);
+  const height = $('height');
+  $('height-form').onsubmit = event => {
+    event.preventDefault();
+    const id = ui.desk.item.id;
+    const draft = {...ui.layout.history.current[id]};
+    if (height.value) draft.height = height.valueAsNumber;
+    else delete draft.height;
+    ui.apply(id, draft, $('height-status'));
+  };
+
+  return () => {
+    const {desk, layout} = ui;
+    $('room-items').hidden = !!desk;
+    $('station').hidden = !desk;
+    $('devices').replaceChildren();
+    if (!desk) return;
+    const {id, name, width, depth, height:elevation} = desk.item;
+    $('desk-name').textContent = name;
+    $('desk-size').textContent = width+' × '+depth+' in · '+elevation+' in high';
+    height.value = layout.history.current[id].height ?? '';
+    height.placeholder = elevation;
+    $('height-status').textContent = layout.warning(id) ?? '';
+    for (const spec of equipment) {
+      if (layout.nodes.get(spec.id)?.parent !== desk) continue;
+      const button = document.createElement('button');
+      button.dataset.device = spec.id;
+      button.textContent = spec.name;
+      button.onclick = () => ui.select(spec.id);
+      const detail = document.createElement('p');
+      detail.textContent = equipmentSize(spec);
+      $('devices').append(button, detail);
+    }
+  };
 }
