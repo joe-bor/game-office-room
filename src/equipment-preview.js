@@ -63,7 +63,7 @@ export function equipmentDetails(entry, specs, poses, attached, apply, select) {
       const form = document.createElement('form');
       form.setAttribute('aria-label',spec.name);
       const note = document.createElement('p');
-      note.textContent = (status === 'measured' ? 'Confirmed' : status === 'temporary' ? 'Temporary' : 'Estimated') +
+      note.textContent = (status === 'measured' ? 'Confirmed' : status === 'custom' ? 'Custom' : 'Estimated') +
         ' placement · inches from desk center';
       form.append(note);
       for (const [key,title] of [['x','X'],['z','Z'],['yaw','Yaw (°)']]) {
@@ -75,7 +75,7 @@ export function equipmentDetails(entry, specs, poses, attached, apply, select) {
         form.append(field);
       }
       const button = document.createElement('button');
-      button.textContent = 'Apply temporary edit';
+      button.textContent = 'Apply edit';
       const message = document.createElement('p');
       message.setAttribute('role','status');
       form.append(button,message);

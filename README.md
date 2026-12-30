@@ -52,12 +52,22 @@ Playwright starts Vite on port 3000 if it is free. Outside CI it reuses an exist
 
 **Placement feedback** distinguishes ✓ valid, △ check clearance, and × invalid. Warnings about door access and small base margins permit a drop. You can cross obstacles while dragging. Releasing outside the room, without full base support, or intersecting modeled solids restores the previous pose. A monitor panel or open lid can extend beyond a desk if it clears other geometry. Floor plans alone cannot establish clearance. The current wall B position and the documented cabinet overlap remain available.
 
-Each layout has independent temporary edits and history. Switching layouts preserves both. Reloading the page discards them. No changes are written to the repository. See the [interaction and validation notes](docs/phase-3.5/README.md#interaction-and-validation) for assumptions and limits.
+## Save and reuse layouts
+
+**Current** and **Dual workstation (proposed)** are permanent references. Your first accepted change to either creates and selects a custom copy. The editor automatically saves each accepted edit and the last selection in this browser. Switching layouts keeps each layout’s undo and redo history until you reload.
+
+Choose **Manage** beside the layout selector on desktop or mobile.
+
+- **New layout** starts from either reference. **Duplicate** starts from the selected arrangement, including edits. Give the new layout a unique name. **Rename** changes a custom layout’s name.
+- **Export JSON** backs up one custom layout. **Import JSON** checks an exported file and opens it as a new custom layout. A matching name gets a numbered suffix. Invalid files leave your current layout intact.
+- **Delete** asks for confirmation and returns to the source reference. Deletion is permanent. To keep the name and start over, use **Restore layout defaults** in the inventory. This reset is undoable.
+
+Browser storage is specific to this site and browser profile. Clearing site data or ending a private session can remove layouts. Check the save message below the viewer and export important layouts before changing browsers. See the [screenshots, file format and recovery notes](docs/phase-3.6/README.md) and [placement checks](docs/phase-3.5/README.md#interaction-and-validation).
 
 ## Viewer behavior and limits
 
 - Perspective supports drag to orbit, right-drag or two-finger drag to pan, and wheel or pinch to zoom. Top-down locks rotation and uses drag to pan. Reset Camera fits the room to the current viewport. The top-down orientation key follows the canonical axes, with wall A above and wall C on the left.
 - One scene unit equals one inch. The tile floor, wall faces, flat ceiling, and glazing spans follow the canonical room data. Perspective automatically cuts away nearby solid wall faces. Use **Walls** to hide the wall and glazing assemblies or **Ceiling** to show the overhead surface. The viewer draws on demand with the drawing buffer capped at twice the CSS resolution. See the [architecture specification](docs/room-specification.md#architectural-model) for survey details and display assumptions.
-- The inventory identifies unplaced items and provisional measurements or transforms. The FlexiSpot E7 defaults to a photo-derived 25¾ in tabletop height and has a separately modeled tabletop, legs, and feet. The IKEA MALM has two drawer fronts. The secondary desk uses an assumed 29½ in elevation. All four devices have [estimated placements](docs/room-specification.md#phase-34-placement). Expand their inventory entries for previews and temporary desk-local edits. Clearing a temporary height restores the default depiction in that layout. See the [furniture specification](docs/room-specification.md#furniture-models) for provenance and assumptions.
+- The inventory identifies unplaced items and provisional measurements or transforms. The FlexiSpot E7 defaults to a photo-derived 25¾ in tabletop height and has a separately modeled tabletop, legs, and feet. The IKEA MALM has two drawer fronts. The secondary desk uses an assumed 29½ in elevation. All four devices have [estimated placements](docs/room-specification.md#phase-34-placement). Expand their inventory entries for previews and desk-local edits. Clearing a custom height restores the default depiction in that layout. See the [furniture specification](docs/room-specification.md#furniture-models) for provenance and assumptions.
 
 Keep private imagery and any sensitive source material outside this public repository. Persist changes through GitHub branches and pull requests.

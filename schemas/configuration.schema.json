@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Room layout configuration 1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "units", "name", "baseId", "poses"],
+  "properties": {
+    "schemaVersion": {"const": "1.0.0"},
+    "units": {"const": "in"},
+    "name": {"type": "string", "minLength": 1, "maxLength": 60, "pattern": "\\S"},
+    "baseId": {"enum": ["current", "dual-workstation"]},
+    "poses": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["I01", "I02", "I03", "tower", "mainMonitor", "laptop", "secondaryMonitor"],
+      "properties": {
+        "I01": {"$ref": "#/$defs/desk"},
+        "I02": {"$ref": "#/$defs/pose"},
+        "I03": {"$ref": "#/$defs/desk"},
+        "tower": {"$ref": "#/$defs/pose"},
+        "mainMonitor": {"$ref": "#/$defs/pose"},
+        "laptop": {"$ref": "#/$defs/pose"},
+        "secondaryMonitor": {"$ref": "#/$defs/pose"}
+      }
+    }
+  },
+  "$defs": {
+    "transform": {
+      "type": "object",
+      "required": ["x", "z", "yaw"],
+      "properties": {
+        "x": {"type": "number"},
+        "z": {"type": "number"},
+        "yaw": {"type": "number"}
+      }
+    },
+    "pose": {"$ref": "#/$defs/transform", "unevaluatedProperties": false},
+    "desk": {
+      "$ref": "#/$defs/transform",
+      "properties": {"height": {"type": "number", "exclusiveMinimum": 0}},
+      "unevaluatedProperties": false
+    }
+  }
+}

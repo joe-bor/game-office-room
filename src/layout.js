@@ -2,20 +2,8 @@ import {Group, MathUtils} from 'three';
 import {describe, dimensions} from './model.js';
 import {attachEquipment} from './equipment.js';
 import {clear, furnitureMesh} from './geometry.js';
-import {LayoutHistory} from './history.js';
+export {layoutHistory} from './history.js';
 import {placementIssue, clearance} from './placement.js';
-
-export function layoutHistory(layout, placements) {
-  const defaults = {};
-  for (const instance of layout.instances) {
-    const position = instance.position.value;
-    if (position) defaults[instance.id] = {x: position[0], z: position[2], yaw: instance.rotationY.value};
-  }
-  for (const [id, pose] of Object.entries(placements)) {
-    if (pose.value) defaults[id] = {...pose.value};
-  }
-  return new LayoutHistory(defaults);
-}
 
 export function createLayout(layout, definitions, specs, placements, room, history) {
   const group = new Group();
@@ -106,9 +94,23 @@ export function createLayout(layout, definitions, specs, placements, room, histo
   }
 
   return {
-    group, rows, nodes, history, placements, preview, apply, action,
+    group, rows, nodes, history, placements, preview, apply, action, issue,
     cancel: () => sync(history.current),
     warning: id => clearance(nodes.get(id), room),
     peers: id => [...nodes.values()].filter(node => node.id !== id && node.parent === nodes.get(id).parent)
   };
+}
+
+// Validate the entire snapshot off-scene. A sequence of single edits could
+// incorrectly reject a legal swap because the other item hasn't moved yet.
+export function checkLayout(layout, definitions, specs, placements, room, history) {
+  const candidate = createLayout(layout, definitions, specs, placements, room, history);
+  try {
+    if (Object.keys(history.current).some(id => !candidate.nodes.has(id))) {
+      return 'This layout contains unsupported furniture or equipment.';
+    }
+    return candidate.issue();
+  } finally {
+    clear(candidate.group);
+  }
 }

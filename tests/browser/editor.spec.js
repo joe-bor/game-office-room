@@ -1,5 +1,6 @@
 import {test, expect} from '@playwright/test';
 import {join} from 'node:path';
+import {storageKey} from '../../src/configurations.js';
 
 const field = (page,name) => page.locator('#pose [name='+name+']');
 const captures = process.env.ROOM_CAPTURE_DIR;
@@ -87,8 +88,12 @@ test('rotated tabletop, rejected and cancelled drags, layout-specific undo and r
   await expect(field(page,'x')).toHaveValue('-6');
   await expect(field(page,'z')).toHaveValue('0');
   await capture(page,'device-moved');
+  const stored = () => page.evaluate(key => localStorage.getItem(key), storageKey);
+  const accepted = await stored();
+  expect(JSON.parse(accepted).layouts[await page.inputValue('#layout')].poses.mainMonitor.x).toBe(-6);
   await drag(page,at(16,46),at(36,46),async () => {
     await expect(page.locator('#placement')).toContainText('Invalid');
+    expect(await stored()).toEqual(accepted);
     await capture(page,'invalid');
   });
   await expect(page.locator('#placement')).toContainText('Rejected');
@@ -97,19 +102,22 @@ test('rotated tabletop, rejected and cancelled drags, layout-specific undo and r
     await page.keyboard.press('Escape');
     await expect(field(page,'z')).toHaveValue('0');
   });
+  expect(await stored()).toEqual(accepted);
+  const first = await page.inputValue('#layout');
   await page.selectOption('#layout','dual-workstation');
   await expect(page.locator('#undo')).toBeDisabled();
   await drag(page,at(198,47),at(169,47));
   await expect(page.locator('#selected')).toHaveText('Secondary desk');
   await expect(field(page,'x')).toHaveValue('174');
-  await page.selectOption('#layout','current');
+  const second = await page.inputValue('#layout');
+  await page.selectOption('#layout',first);
   await page.locator('#inventory summary').filter({hasText:'Main monitor'}).click();
   await expect(field(page,'x')).toHaveValue('-6');
   await page.keyboard.press('Control+z');
   await expect(field(page,'x')).toHaveValue('0');
   await page.keyboard.press('Control+y');
   await expect(field(page,'x')).toHaveValue('-6');
-  await page.selectOption('#layout','dual-workstation');
+  await page.selectOption('#layout',second);
   await page.locator('#inventory summary').filter({hasText:'Secondary desk'}).click();
   await expect(field(page,'x')).toHaveValue('174');
 });
