@@ -8,7 +8,7 @@ import current from '../data/layouts/current.json';
 import proposed from '../data/layouts/dual-workstation.json';
 import {dimensions} from './model.js';
 import {architecture} from './architecture.js';
-import {cameraRig} from './camera.js';
+import {viewerRig} from './camera.js';
 import './style.css';
 const $=id=>document.getElementById(id);
 const layouts={[current.id]:current,[proposed.id]:proposed};
@@ -36,10 +36,10 @@ function start(){
       overlay();
     });
   }
-  const rig=cameraRig(viewport,renderer,dimensions(room),invalidate);
+  const rig=viewerRig(viewport,renderer,dimensions(room),invalidate);
   renderer.domElement.addEventListener('webglcontextrestored',invalidate);
   new ResizeObserver(()=>rig.resize()).observe(viewport);
-  const overlay = editor({rig, scene, invalidate, layouts, definitions, equipment:equipment.items, placements, room});
+  const overlay = editor({rig, scene, arch, invalidate, layouts, definitions, equipment:equipment.items, placements, room});
   $('walls').addEventListener('change',()=>{arch.walls.visible=$('walls').checked;invalidate();});
   $('ceiling').addEventListener('change',()=>{arch.ceiling.visible=$('ceiling').checked;invalidate();});
 }

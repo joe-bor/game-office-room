@@ -69,6 +69,12 @@ Expand the three equipment entries in Layout inventory for independently scaled 
 
 The inventory records retain their existing IDs. Individual dimensions live separately from the generic furniture fields because an entry can group multiple devices. [Equipment placements](../data/equipment-placements.json) are keyed by layout and device. A supported placement uses a value of `{x, z, yaw}` in inches from tabletop center and degrees about local +Y. Local +Z faces forward. The layout's parentId selects the desk. Its rendered elevation supplies local Y. Desk edits carry the child groups while preserving their local poses in the [saved configuration](phase-3.6/README.md). See the [Phase 3.5 editor notes](phase-3.5/README.md#interaction-and-validation) for coordinate conversion, support, collisions and edit history.
 
+### Dedicated workstation rendering
+
+[Workstation View](phase-4.1/README.md) uses the existing desk and device meshes. I01 supports the PowerSpec tower and KTC monitor. I03 supports both devices registered through I08, the Dell laptop and Acer display. The viewer resolves these relationships for each layout and uses the same placed objects for editing and room-wide collision checks.
+
+The [workstation frame](../src/workstation.js) expresses each visible part in desk-local inches for camera fitting. The desk center defines the XZ origin. The height of the visible assembly determines vertical framing. The secondary desk remains a surface at the selected height because its supporting structure is unknown. Isolating a desk hides the floor annotation and does not change the physical model, support elevation or placement assumptions.
+
 ## Phase 3.4 placement
 
 Both layouts use independent desk-local poses. Y is the rendered tabletop height above the desk origin. Confidence describes fit under the assumptions in the proposed plan and fidelity to the actual setup in the current plan. No pose is confirmed. The recorded E7 readings and the inventory relationships were available, but no room photographs were accessible.

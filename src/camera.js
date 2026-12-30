@@ -1,20 +1,23 @@
 import * as THREE from 'three';
+import {workstationFrame} from './workstation.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-export function cameraRig(element, renderer, [length, width, height], invalidate) {
+export function cameraRig(element, renderer, size, invalidate, frame = {}, initialMode = 'perspective') {
+  const [length, width, height] = size;
+  const rotation = frame.rotation ?? new THREE.Quaternion();
   const span = Math.max(length, width, height);
   // A room-scale near plane preserves depth precision for floor-level footprints.
   const perspective = new THREE.PerspectiveCamera(45, 1, span / 100, span * 20);
   const top = new THREE.OrthographicCamera(-span, span, span, -span, 0.1, span * 20);
-  const center = new THREE.Vector3(length / 2, height / 2, width / 2);
-  const direction = new THREE.Vector3(0.42, 0.85, 1).normalize();
+  const center = frame.center ?? new THREE.Vector3(length / 2, height / 2, width / 2);
+  const direction = (frame.direction ?? new THREE.Vector3(0.42, 0.85, 1).normalize()).applyQuaternion(rotation);
   const right = new THREE.Vector3().crossVectors(perspective.up, direction).normalize();
   const up = new THREE.Vector3().crossVectors(direction, right);
   const offsets = [];
-  for (const x of [-center.x, center.x]) {
-    for (const y of [-center.y, center.y]) {
-      for (const z of [-center.z, center.z]) {
-        offsets.push(new THREE.Vector3(x, y, z));
+  for (const x of [-length / 2, length / 2]) {
+    for (const y of [-height / 2, height / 2]) {
+      for (const z of [-width / 2, width / 2]) {
+        offsets.push(new THREE.Vector3(x, y, z).applyQuaternion(rotation));
       }
     }
   }
@@ -57,8 +60,8 @@ export function cameraRig(element, renderer, [length, width, height], invalidate
     const target = center.clone();
     if (mode === 'top') {
       target.y = 0;
-      top.up.set(0, 0, -1);
-      top.position.copy(target).setY(span * 2);
+      top.up.set(0, 0, -1).applyQuaternion(rotation);
+      top.position.copy(target).setY(center.y + span * 2);
       top.lookAt(target);
     } else {
       framePerspective();
@@ -89,10 +92,13 @@ export function cameraRig(element, renderer, [length, width, height], invalidate
   }
 
   resize();
-  reset();
+  reset(initialMode);
   return {
     resize,
     reset,
+    dispose() { controls.dispose(); },
+    resume() { resize(); connect(controls.target); },
+    get mode() { return mode; },
     get camera() { return camera; },
     pause(paused) { controls.enabled = !paused; },
     release() {
@@ -101,5 +107,43 @@ export function cameraRig(element, renderer, [length, width, height], invalidate
       connect(controls.target);
     },
     update() { if (controls.enabled) controls.update(); },
+  };
+}
+
+// Only the active rig owns canvas listeners. Retain the room cameras and
+// target while the workstation borrows the renderer.
+export function viewerRig(element, renderer, size, invalidate) {
+  const room = cameraRig(element, renderer, size, invalidate);
+  let active = room, desk, layout, pose;
+
+  function fit(mode) {
+    active.dispose();
+    const frame = workstationFrame(desk, layout);
+    active = cameraRig(element, renderer, frame.size, invalidate, frame, mode);
+    pose = layout.nodes.get(desk.item.id).pose;
+  }
+
+  return {
+    focus(next, model) {
+      if (next) {
+        if (next === desk && pose === model.nodes.get(next.item.id).pose) return;
+        const mode = next === desk ? active.mode : 'perspective';
+        desk = next;
+        layout = model;
+        fit(mode);
+      } else if (desk) {
+        active.dispose();
+        active = room;
+        desk = layout = pose = undefined;
+        room.resume();
+      }
+    },
+    get camera() { return active.camera; },
+    get mode() { return active.mode; },
+    reset(mode = active.mode) { if (desk) fit(mode); else room.reset(mode); },
+    resize: () => active.resize(),
+    pause: paused => active.pause(paused),
+    release: () => active.release(),
+    update: () => active.update()
   };
 }

@@ -14,6 +14,15 @@
       </svg>
       <div><h1>Game / Office Room</h1><p id="dimensions"></p></div>
     </div>
+    <nav aria-label="Viewer">
+      <label><span id="scope-label">Workstations</span>
+        <select id="scope" aria-label="Room or workstation">
+          <option value="">Room View</option>
+          <optgroup id="desks" label="Workstation View"></optgroup>
+        </select>
+      </label>
+      <button id="back" hidden>← Back to Room</button>
+    </nav>
     <div class="modes" role="group" aria-label="Interaction mode">
       <button id="browse" aria-pressed="true">View</button>
       <button id="edit" aria-pressed="false">Edit</button>
@@ -60,6 +69,7 @@
         </div>
         <span id="orientation" hidden>A above · B below · C left · D right</span>
       </div>
+      <div id="feedback"></div>
       <div id="inspector" hidden>
         <form id="pose">
           <span id="frame"></span>
@@ -69,6 +79,7 @@
           <button class="primary">Apply</button>
         </form>
         <div class="actions">
+          <button id="open-desk" hidden>Open workstation</button>
           <button id="ccw" aria-label="Rotate counterclockwise" title="Rotate counterclockwise">↺</button>
           <button id="cw" aria-label="Rotate clockwise" title="Rotate clockwise">↻</button>
           <button id="reset-item">Reset item</button>
@@ -93,9 +104,25 @@
       <p id="error" role="alert"></p>
     </section>
     <aside>
-      <h2>Layout inventory</h2>
-      <p>Choose an item for dimensions and precise edits. Amber edges mark provisional data.</p>
-      <div id="inventory"></div>
+      <section id="station" hidden>
+        <h2 id="desk-name"></h2>
+        <p id="desk-size"></p>
+        <form id="height-form">
+          <label>Provisional height (in)
+            <input type="number" step="any" id="height">
+          </label>
+          <button>Apply height</button>
+          <p role="status" id="height-status"></p>
+        </form>
+        <h2>Equipment</h2>
+        <p>Choose a device to inspect its position and angle relative to the desk.</p>
+        <div id="devices"></div>
+      </section>
+      <section id="room-items">
+        <h2>Layout inventory</h2>
+        <p>Choose an item for dimensions and precise edits. Amber edges mark provisional data.</p>
+        <div id="inventory"></div>
+      </section>
       <button id="restore">Restore layout defaults</button>
       <p id="edit-status" role="status"></p>
     </aside>

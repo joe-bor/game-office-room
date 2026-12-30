@@ -3,25 +3,27 @@ import {layoutLibrary} from './configurations.js';
 import {layoutManager} from './layout-manager.js';
 import {bindInteraction} from './interaction.js';
 import {drawOverlay} from './overlay.js';
-import {inventory} from './inventory.js';
+import {isolate, workstations} from './workstation.js';
+import {inventory, stationPanel} from './inventory.js';
 import {clear} from './geometry.js';
 
 const $ = id => document.getElementById(id);
 const rounded = n => String(Number(n.toFixed(3)));
 
-export function editor({rig, scene, invalidate, layouts, definitions, equipment, placements, room}) {
+export function editor({rig, scene, arch, invalidate, layouts, definitions, equipment, placements, room}) {
   const modelArgs = (baseId, history) =>
     [layouts[baseId], definitions, equipment, placements[baseId], room, history];
   const library = layoutLibrary({
     layouts, definitions, placements,
     checkPlacement:(id, history) => checkLayout(...modelArgs(id, history))
   });
-  let layout, selected, gizmo, rotating, guides = {}, editing = false;
+  let layout, desk, selected, gizmo, rotating, guides = {}, editing = false;
   const viewport = $('viewport');
   const poseForm = $('pose');
   const options = () => ({grid:Number($('grid').value), angle:Number($('angle').value), align:$('align').checked});
   const ui = {
     get layout() { return layout; },
+    get desk() { return desk; },
     get selected() { return selected; },
     get editing() { return editing; },
     get gizmo() { return gizmo; },
@@ -29,8 +31,19 @@ export function editor({rig, scene, invalidate, layouts, definitions, equipment,
   };
   const interaction = bindInteraction(viewport, rig, ui);
 
+  const renderStation = stationPanel(ui, equipment);
+  const roomTitle = document.querySelector('h1').textContent;
+  const roomSize = $('dimensions').textContent;
+
+  function selectedDesk() {
+    if (!selected) return;
+    const node = layout.nodes.get(selected);
+    return node?.parent ?? workstations(layout).find(row => row.item.id === selected);
+  }
+
   function display(error, rejected = false) {
     const node = layout.nodes.get(selected);
+    $('open-desk').hidden = !!desk || !selectedDesk();
     $('badge').hidden = $('inspector').hidden = !node;
     if (node) {
       $('selected').textContent = node.name;
@@ -45,6 +58,7 @@ export function editor({rig, scene, invalidate, layouts, definitions, equipment,
   }
 
   function refresh(error) {
+    gizmo = undefined;
     guides = {};
     rotating = undefined;
     $('undo').disabled = !layout.history.canUndo;
@@ -52,7 +66,7 @@ export function editor({rig, scene, invalidate, layouts, definitions, equipment,
     for (const row of $('inventory').children) {
       row.classList.toggle('selected', !!selected && row.dataset.items.split(' ').includes(selected));
     }
-    for (const button of $('inventory').querySelectorAll('[data-device]')) {
+    for (const button of document.querySelectorAll('[data-device]')) {
       button.setAttribute('aria-pressed', button.dataset.device === selected);
     }
     display(error, true);
@@ -71,14 +85,14 @@ export function editor({rig, scene, invalidate, layouts, definitions, equipment,
   }
 
   function apply(id, pose, status) {
-    selected = id;
+    if (id !== desk?.item.id) selected = id;
     const before = layout.history.current;
     const error = layout.apply(id, pose);
     recordEdit(before);
-    if (!error) inventory($('inventory'), ui, equipment, true);
-    else if (status) status.textContent = error;
+    if (desk ? id === desk.item.id : !error) updatePanel(true);
+    if (error && status) status.textContent = desk ? '× Rejected · ' + error : error;
     $('edit-status').textContent = error ?? 'Edit applied.';
-    refresh(error);
+    refresh(id === desk?.item.id ? undefined : error);
   }
 
   function action(command) {
@@ -86,10 +100,47 @@ export function editor({rig, scene, invalidate, layouts, definitions, equipment,
     const before = layout.history.current;
     layout.action(command);
     recordEdit(before);
-    inventory($('inventory'), ui, equipment, command !== 'restore');
+    updatePanel(command !== 'restore');
     if (command === 'restore') selected = undefined;
     $('edit-status').textContent = {restore:'Layout defaults restored.', undo:'Edit undone.', redo:'Edit redone.'}[command];
     refresh();
+  }
+
+  function updatePanel(keepOpen) {
+    // A height edit or undo can replace the desk mesh, even on rejection.
+    if (desk) {
+      isolate(layout, desk.item.id);
+      rig.focus(desk, layout);
+      renderStation();
+    } else {
+      inventory($('inventory'), ui, equipment, keepOpen);
+    }
+  }
+
+  function changeView(id, retain = true) {
+    interaction.cancel();
+    desk = isolate(layout, id);
+    arch.group.visible = !desk;
+    document.body.classList.toggle('station', !!desk);
+    document.querySelector('h1').textContent = desk ? 'Workstation View' : roomTitle;
+    $('dimensions').textContent = desk ? desk.item.width+' × '+desk.item.depth+' in desktop' : roomSize;
+    $('scope').value = desk?.item.id ?? '';
+    $('back').hidden = !desk;
+    $('scope-label').hidden = !!desk;
+    viewport.setAttribute('aria-label', desk ? 'Workstation View · '+desk.item.name : 'Interactive room model');
+    if (desk) {
+      $('inventory').replaceChildren();
+      $('feedback').append($('badge'));
+    } else {
+      viewport.insertBefore($('badge'), $('orientation'));
+    }
+    rig.focus(desk, layout);
+    $('view').value = rig.mode;
+    renderStation();
+    if (!desk) inventory($('inventory'), ui, equipment, false);
+    if (!retain || (desk && layout.nodes.get(selected)?.parent !== desk)) selected = undefined;
+    $('edit-status').textContent = '';
+    mode(editing);
   }
 
   function switchLayout() {
@@ -100,8 +151,8 @@ export function editor({rig, scene, invalidate, layouts, definitions, equipment,
     }
     layout = createLayout(...modelArgs(library.active.baseId, library.active.history));
     scene.add(layout.group);
-    inventory($('inventory'), ui, equipment, false);
-    select();
+    $('desks').replaceChildren(...workstations(layout).map(row => new Option(row.item.name, row.item.id)));
+    changeView(desk?.item.id, false);
   }
 
   function mode(edit) {
@@ -111,8 +162,13 @@ export function editor({rig, scene, invalidate, layouts, definitions, equipment,
     $('edit').setAttribute('aria-pressed', edit);
     $('snaps').hidden = !edit;
     viewport.classList.toggle('editing', edit);
-    const camera = $('view').value === 'top' ? 'pan' : 'orbit';
-    $('help').textContent = edit ?
+    const top = $('view').value === 'top';
+    $('orientation').hidden = !!desk || !top;
+    const camera = top ? 'pan' : 'orbit';
+    $('help').textContent = desk ?
+      (edit ? 'Drag equipment to move it, or its round handle to rotate. ' : 'Select equipment or switch to Edit to drag it. ') +
+      'Drag the desktop to '+camera+'. Pinch or scroll to zoom. ' +
+      (top ? '+X points right and +Z points down. ' : '') + 'The entire room is checked for collisions.' : edit ?
       'Drag an item to move it or its round handle to rotate. Drag empty space to '+camera+'. Pinch or scroll to zoom.' :
       'Select an item or switch to Edit to move it. Drag to '+camera+'. Pinch or scroll to zoom. Right-drag or use two fingers to pan.';
     refresh();
@@ -135,6 +191,9 @@ export function editor({rig, scene, invalidate, layouts, definitions, equipment,
     }
     apply(selected, pose);
   });
+  $('scope').onchange = () => changeView($('scope').value);
+  $('back').onclick = () => { changeView(); $('scope').focus(); };
+  $('open-desk').onclick = () => { changeView(selectedDesk().item.id); $('scope').focus(); };
   $('browse').onclick = () => mode(false);
   $('edit').onclick = () => mode(true);
   $('ccw').onclick = () => rotate(1);
@@ -145,7 +204,6 @@ export function editor({rig, scene, invalidate, layouts, definitions, equipment,
   $('view').onchange = () => {
     mode(editing);
     rig.reset($('view').value);
-    $('orientation').hidden = $('view').value !== 'top';
   };
   $('reset').onclick = () => { interaction.cancel(); rig.reset(); };
   window.addEventListener('keydown', event => {
@@ -155,7 +213,7 @@ export function editor({rig, scene, invalidate, layouts, definitions, equipment,
       else select();
       return;
     }
-    if (event.target.matches('input, select, textarea, [contenteditable]')) return;
+    if (event.target.matches('input, textarea, [contenteditable]')) return;
     const key = event.key.toLowerCase();
     if ((event.ctrlKey || event.metaKey) && (key === 'z' || key === 'y')) {
       event.preventDefault();
@@ -163,7 +221,6 @@ export function editor({rig, scene, invalidate, layouts, definitions, equipment,
     }
   });
   const recordEdit = layoutManager(library, switchLayout, interaction.cancel);
-  mode(false);
   return () => {
     gizmo = drawOverlay(viewport, rig.camera, layout.nodes.get(selected), guides, editing, rotating);
   };

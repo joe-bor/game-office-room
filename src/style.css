@@ -159,3 +159,48 @@ details [data-device] { width:100%; margin-top:8px; }
   .toolbar > label:nth-child(2) { flex:1 0 155px; }
   .toolbar #view { flex:1; }
 }
+
+nav { display:flex; align-items:center; gap:10px; }
+nav select { background:#25574e; border-color:#609083; color:white; }
+nav option,nav optgroup { color:var(--ink); background:white; }
+#scope-label { color:#c4ded6; }
+#back { background:#e1f5eb; color:var(--ink); font-weight:600; }
+#open-desk { color:var(--green); font-weight:600; }
+#height-form { margin:14px 0 20px; border-bottom:1px solid var(--line); padding-bottom:12px; }
+#height-form label { justify-content:space-between; }
+#height { width:90px; }
+#height-form button,#devices button { width:100%; margin-top:8px; }
+#height-status { color:#935000; font-weight:550; }
+#devices button { text-align:left; }
+.station .wall-key,.station .visibility { display:none; }
+#feedback #badge { position:static; margin:0 0 10px; background:#f2f7f5; max-width:none; }
+#feedback #placement { display:inline; margin-left:8px; }
+#feedback { --accent:var(--green); }
+#viewport[data-state=warning] + #feedback { --accent:#935000; }
+#viewport[data-state=invalid] + #feedback { --accent:#b52a2b; }
+@media (max-width:960px) {
+  #scope-label { display:none; }
+  header { gap:6px; }
+}
+@media (max-width:760px) {
+  header { flex-wrap:wrap; }
+  .brand { flex:1; min-width:0; }
+  nav { order:1; width:100%; gap:6px; }
+  nav label,nav select { flex:1; }
+  #scope-label { display:inline; }
+  .actions { flex-wrap:wrap; }
+  #open-desk { flex:1 0 100%; }
+  .station #viewport { height:clamp(216px,35svh,410px); }
+  #height { font-size:16px; }
+}
+@media (orientation:landscape) and (max-height:520px) {
+  .station #viewport { height:clamp(135px,48svh,245px); }
+}
+@media (orientation:landscape) and (min-width:800px) and (max-height:520px) {
+  .station .layout-picker { flex:1; }
+  .station .toolbar > label { flex:0 0 155px; }
+}
+@media (max-width:365px) {
+  .brand #dimensions { display:none; }
+  #feedback #placement { display:block; margin-left:0; }
+}

@@ -52,6 +52,17 @@ Playwright starts Vite on port 3000 if it is free. Outside CI it reuses an exist
 
 **Placement feedback** distinguishes ✓ valid, △ check clearance, and × invalid. Warnings about door access and small base margins permit a drop. You can cross obstacles while dragging. Releasing outside the room, without full base support, or intersecting modeled solids restores the previous pose. A monitor panel or open lid can extend beyond a desk if it clears other geometry. Floor plans alone cannot establish clearance. The current wall B position and the documented cabinet overlap remain available.
 
+## Workstation View
+
+Choose **Main gaming desk** or **Secondary desk** from the **Room View** selector in the header. You can also select a desk or device in the room and choose **Open workstation**.
+
+- Use **Perspective** to orbit, or **Top-down** for precise placement. In **Edit**, drag a device to move it. Drag the exposed desktop to move the camera. **Reset camera** fits the desk and its equipment. **Back to Room** restores the room camera.
+- Pick a device on the canvas or from **Equipment**. Use the round handle, rotation buttons, or X, Z and yaw fields. In the overhead view, +X points right and +Z points down, even if you rotated the desk in the room. **Reset item** restores just that device.
+- Use **Apply height** to adjust the desk. Clear the field and apply to return to its reference height. On phones, scroll below the viewer for height and device details. Move or turn the desk itself in Room View.
+- Placement checks include hidden furniture, walls and ceiling. Both views edit the selected layout and share undo, redo and autosave. **Restore layout defaults** affects the whole layout. Changing views alone leaves your layout untouched.
+
+See the [desktop and mobile walkthrough](docs/phase-4.1/README.md) for examples and implementation notes.
+
 ## Save and reuse layouts
 
 **Current** and **Dual workstation (proposed)** are permanent references. Your first accepted change to either creates and selects a custom copy. The editor automatically saves each accepted edit and the last selection in this browser. Switching layouts keeps each layout’s undo and redo history until you reload.
@@ -66,7 +77,7 @@ Browser storage is specific to this site and browser profile. Clearing site data
 
 ## Viewer behavior and limits
 
-- Perspective supports drag to orbit, right-drag or two-finger drag to pan, and wheel or pinch to zoom. Top-down locks rotation and uses drag to pan. Reset Camera fits the room to the current viewport. The top-down orientation key follows the canonical axes, with wall A above and wall C on the left.
+- Perspective supports drag to orbit, right-drag or two-finger drag to pan, and wheel or pinch to zoom. Top-down locks rotation and uses drag to pan. In Room View, Reset camera fits the room to the current viewport. The room’s top-down orientation key follows the canonical axes, with wall A above and wall C on the left.
 - One scene unit equals one inch. The tile floor, wall faces, flat ceiling, and glazing spans follow the canonical room data. Perspective automatically cuts away nearby solid wall faces. Use **Walls** to hide the wall and glazing assemblies or **Ceiling** to show the overhead surface. The viewer draws on demand with the drawing buffer capped at twice the CSS resolution. See the [architecture specification](docs/room-specification.md#architectural-model) for survey details and display assumptions.
 - The inventory identifies unplaced items and provisional measurements or transforms. The FlexiSpot E7 defaults to a photo-derived 25¾ in tabletop height and has a separately modeled tabletop, legs, and feet. The IKEA MALM has two drawer fronts. The secondary desk uses an assumed 29½ in elevation. All four devices have [estimated placements](docs/room-specification.md#phase-34-placement). Expand their inventory entries for previews and desk-local edits. Clearing a custom height restores the default depiction in that layout. See the [furniture specification](docs/room-specification.md#furniture-models) for provenance and assumptions.
 

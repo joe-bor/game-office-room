@@ -49,8 +49,10 @@ export function bindInteraction(viewport, rig, ui) {
     const {handle,center} = ui.gizmo ?? {};
     const rotate = handle && Math.hypot(handle.x-start.x,handle.y-start.y) <= 22;
     ui.layout.group.updateMatrixWorld();
-    const hit = caster.intersectObject(ui.layout.group).find(hit => hit.object.isMesh);
-    const id = rotate ? ui.selected : owner(hit?.object);
+    const hit = caster.intersectObject(ui.desk?.mesh ?? ui.layout.group).find(hit => hit.object.isMesh);
+    const picked = owner(hit?.object);
+    // The desk stays fixed in isolation. Its surface is available for orbit/pan.
+    const id = rotate ? ui.selected : (picked === ui.desk?.item.id ? undefined : picked);
     gesture = {start, id, pointer:event.pointerId};
     if (!id || !ui.editing) return;
     const node = ui.layout.nodes.get(id);

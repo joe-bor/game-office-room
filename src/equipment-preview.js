@@ -34,18 +34,22 @@ function preview(spec) {
   return url;
 }
 
+export function equipmentSize(spec) {
+  const {width, depth, height} = spec.dimensions;
+  let description = width ? [width, depth, height].map(n => n.toFixed(2)).join(' × ') + ' in (W × D × H)'
+    : spec.diagonal + ' in diagonal · assumed ' + spec.aspect.join(':');
+  if (spec.id === 'laptop') description += ' closed. Provisional opening ' + spec.openingDegrees + '°.';
+  if (spec.standFootprint) {
+    const {width,depth} = spec.standFootprint.value;
+    description += ' Stand ('+spec.standFootprint.status+') '+width+' × '+depth+' in.';
+  }
+  return description;
+}
+
 export function equipmentDetails(entry, specs, poses, attached, apply, select) {
   for (const spec of specs) {
-    const {width, depth, height} = spec.dimensions;
     const label = document.createElement('p');
-    const size = width ? [width, depth, height].map(n => n.toFixed(2)).join(' × ') + ' in (W × D × H)'
-      : spec.diagonal + ' in diagonal · assumed ' + spec.aspect.join(':');
-    label.textContent = spec.name + ' — ' + size;
-    if (spec.id === 'laptop') label.textContent += ' closed. Provisional opening ' + spec.openingDegrees + '°.';
-    if (spec.standFootprint) {
-      const {width,depth} = spec.standFootprint.value;
-      label.textContent += ' Stand ('+spec.standFootprint.status+') '+width+' × '+depth+' in.';
-    }
+    label.textContent = spec.name + ' — ' + equipmentSize(spec);
     const image = document.createElement('img');
     image.alt = spec.name + ' illustrative preview';
     image.style.width = '100%';
